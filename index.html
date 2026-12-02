@@ -7,6 +7,18 @@
 *{box-sizing:border-box}body{margin:0;background:#f1f4ef;color:#19332e;font-family:Arial,sans-serif;line-height:1.5}
 header{background:#123e36;color:#fff;padding:24px max(5vw,24px) 52px}nav{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#bfe4cd;font-weight:bold}h1{font-size:clamp(36px,6vw,72px);line-height:1.05;max-width:850px;margin:45px 0 16px;font-family:Georgia,serif;font-weight:normal}header p{max-width:660px;font-size:18px;color:#d5e5da;margin:0}
 main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;border:1px solid #dce5db;border-radius:16px;padding:26px;box-shadow:0 4px 16px #173c3510;margin:24px 0}.controls{margin-top:-25px;position:relative;display:grid;grid-template-columns:2fr 1fr;gap:24px}.label{font-size:14px;font-weight:bold;letter-spacing:.4px;color:#456359}output{display:block;font-size:32px;font-weight:bold;color:#17664c}input[type=range]{width:100%;accent-color:#17664c}select{width:100%;font-size:16px;padding:12px;border:1px solid #8da59a;background:#fff;border-radius:8px;color:#173c35;margin-top:8px}.ends{display:flex;justify-content:space-between;color:#536b61;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.stat{padding:22px;background:white;border:1px solid #dce5db;border-radius:14px}.stat b{font-size:clamp(24px,4vw,38px);display:block;color:#17664c}.stat span{color:#536b61;font-size:14px}h2{font-family:Georgia,serif;font-size:28px;margin:0 0 6px;font-weight:normal}.sub{color:#536b61;margin-top:0}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:#536b61;background:#f1f4ef;font-size:13px;padding:12px}td{border-bottom:1px solid #e4eae3;padding:14px 12px}td:first-child{font-weight:bold}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.bar-track{background:#e5ede5;border-radius:8px;overflow:hidden;height:10px;min-width:90px}.bar{height:100%;background:#398565;border-radius:8px}.percent{font-size:14px;color:#17664c;font-weight:bold;margin-top:5px}.table-wrap{overflow:auto}.note{font-size:14px;color:#50645a}footer{border-top:1px solid #d2dfd3;padding:24px 0;color:#50645a;font-size:14px}a{color:#17664c}button{font:inherit} @media(max-width:650px){main{padding:0 14px 24px}.controls,.stats{grid-template-columns:1fr}.panel{padding:18px}td,th{padding:10px 8px}header{padding-bottom:45px}}
+.analysis table{table-layout:fixed;min-width:420px}
+.analysis-wide table{min-width:630px}
+.analysis th[scope=row]{background:white;color:inherit;font-size:inherit;border-bottom:1px solid #e4eae3}
+.analysis .winner th,.analysis .winner td{background:#edf6ef}
+.analysis .bar{min-width:0}
+.analysis .mean-bar,.mean-key{background:#825130}
+.analysis .bar-track + .bar-track{margin-top:5px}
+.analysis .chart-column{width:32%}
+.analysis .gap-column{width:13%}
+.analysis .num{white-space:nowrap}
+.chart-key{display:inline-block;width:.85em;height:.65em;border-radius:2px;margin-right:.35em}
+.median-key{background:#398565}
 </style></head>
 <body><header><nav>Campus Home Explorer · Housing research</nav><h1>Where can you<br>afford a home?</h1><p>One budget, many college towns. Explore completed home sales and see where your buying power would have gone furthest.</p></header>
 <main>
@@ -16,12 +28,40 @@ main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;bo
 </section>
 <section class="stats" aria-label="Key results" aria-live="polite"><div class="stat"><span>Historical sales in budget</span><b id="matches">—</b></div><div class="stat"><span>Share within budget</span><b id="share">—</b></div><div class="stat"><span>Best matching city</span><b id="best" style="font-size:25px">—</b></div></section>
 <section class="panel"><h2>Compare college towns</h2><p class="sub">Share of eligible historical sales at or below your selected budget. Adjust the budget to update the ranking.</p><p id="status" role="status">Loading home sales data…</p><div class="table-wrap"><table><thead><tr><th>City, State</th><th class="num">Median price</th><th class="num">Sales in budget</th><th class="num">Eligible sales</th><th>Budget match</th></tr></thead><tbody id="results"></tbody></table></div></section>
-<section class="panel"><h2>About the data</h2><p class="note" id="countNote">Figures will be calculated directly from the course CSV.</p><p>We include sale prices between $10,000 and $5,000,000 inclusive to reduce the effect of implausible transactions. A budget match means an eligible completed sale whose recorded price is no greater than your budget. City medians use all eligible sales in each city, not only the matching sales.</p><p class="note">Rows represent completed sales, not current listings or necessarily unique properties. We never deduplicate by street address; the listing ID identifies sales. We do not use property type, days on market, lot size, tax, bathroom count or living area because these are not necessary for this analysis. Historical prices are not guarantees of present availability, and purchase price excludes financing and other costs.</p></section>
+<section class="panel analysis" aria-labelledby="median-title">
+<h2 id="median-title">Q1. Which city has the highest median sale price?</h2>
+<p class="sub">Completed sales from $10,000 to $5,000,000, inclusive, grouped by city and state.</p>
+<p id="median-answer" role="status">Calculating city medians…</p>
+<div class="table-wrap" id="median-chart" role="region" aria-label="Median sale price chart" tabindex="0" hidden>
+<table aria-labelledby="median-title">
+<thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median sale price</th><th scope="col" class="chart-column">Median from $0</th></tr></thead>
+<tbody id="median-rows"></tbody>
+</table>
+</div>
+</section>
+<section class="panel analysis analysis-wide" aria-labelledby="gap-title">
+<h2 id="gap-title">Q2. Where is the mean furthest above the median?</h2>
+<p class="sub">All recorded sales, grouped by city and state. The percentage gap is the mean minus the median, divided by the median. Means are shown to the nearest cent.</p>
+<p id="gap-answer" role="status">Calculating city means and medians…</p>
+<p id="gap-explanation"></p>
+<div class="table-wrap" id="gap-chart" role="region" aria-label="Mean and median sale price chart" tabindex="0" hidden>
+<table aria-labelledby="gap-title">
+<thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median</th><th scope="col" class="num">Mean</th><th scope="col" class="num gap-column">Gap</th><th scope="col" class="chart-column">Prices from $0<br><span class="chart-key median-key" aria-hidden="true"></span>Median <span class="chart-key mean-key" aria-hidden="true"></span>Mean</th></tr></thead>
+<tbody id="gap-rows"></tbody>
+</table>
+</div>
+</section>
+<section class="panel"><h2>About the data</h2><p class="note" id="countNote">Figures will be calculated directly from the course CSV.</p><p>For the affordability explorer and Q1, we include sale prices between $10,000 and $5,000,000 inclusive to reduce the effect of implausible transactions. A budget match means an eligible completed sale whose recorded price is no greater than your budget. City medians use all eligible sales in each city, not only the matching sales.</p><p class="note">Rows represent completed sales, not current listings or necessarily unique properties. We never deduplicate by street address; the listing ID identifies sales. We do not use property type, days on market, lot size, tax, bathroom count or living area because these are not necessary for this analysis. Historical prices are not guarantees of present availability, and purchase price excludes financing and other costs.</p></section>
 <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. <a href="docs/data_description_sheet.md">Data description</a>.</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
 const currency=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+const saleCurrency = new Intl.NumberFormat('en-US', {
+ style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger'
+});
+const money = value => saleCurrency.format(value);
+const gapPercent = value => (100 * value).toFixed(2) + '%';
 const integer=n=>n.toLocaleString('en-US');
 const pct=n=>(100*n).toFixed(1)+'%';
 let records=[];
@@ -40,8 +80,7 @@ function median(a){const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]
 function render(){
  const budget=Number(el('budget').value), state=el('state').value;
  el('budgetLabel').textContent=currency(budget);
- const groups=new Map();
- for(const r of records){if(state&&r.state!==state)continue;const key=r.city+', '+r.state;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r.price)}
+ const groups = groupPrices(records.filter(record => !state || record.state === state));
  const values=Array.from(groups,([city,prices])=>{prices.sort((a,b)=>a-b);const count=prices.filter(p=>p<=budget).length;return {city,count,total:prices.length,share:count/prices.length,median:median(prices)}});
  const byShare=(a,b)=>b.share-a.share||a.median-b.median||a.city.localeCompare(b.city);
  values.sort(el('sort').value==='median'?(a,b)=>a.median-b.median:el('sort').value==='count'?(a,b)=>b.count-a.count:byShare);
@@ -53,16 +92,107 @@ function render(){
  for(const r of values){const tr=document.createElement('tr');for(const [v,n] of [[r.city,false],[currency(r.median),true],[integer(r.count),true],[integer(r.total),true]]){const td=document.createElement('td');td.textContent=v;if(n)td.className='num';tr.append(td)}
  const td=document.createElement('td'),track=document.createElement('div'),bar=document.createElement('div'),label=document.createElement('div');track.className='bar-track';bar.className='bar';bar.style.width=(r.share*100)+'%';track.append(bar);label.className='percent';label.textContent=pct(r.share);td.append(track,label);tr.append(td);body.append(tr)}
 }
+function groupPrices(sales) {
+ const groups = new Map();
+ for (const {city, state, price} of sales) {
+  const key = city + ', ' + state;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push(price);
+ }
+ return groups;
+}
+
+function summarize(sales) {
+ return Array.from(groupPrices(sales), ([city, prices]) => {
+  prices.sort((a, b) => a - b);
+  const middle = median(prices);
+  const total = prices.reduce((sum, price) => sum + price, 0);
+  const mean = total / prices.length;
+  return {city, prices, median: middle, total, mean, gap: (mean - middle) / middle};
+ });
+}
+
+function appendChartRow(body, city, values, bars, max, highlight) {
+ const row = body.insertRow();
+ if (highlight) row.className = 'winner';
+ const heading = document.createElement('th');
+ heading.scope = 'row';
+ heading.textContent = city;
+ row.append(heading);
+ for (const value of values) {
+  const cell = row.insertCell();
+  cell.className = 'num';
+  cell.textContent = value;
+ }
+ const plot = row.insertCell();
+ plot.setAttribute('aria-hidden', 'true');
+ for (const [price, className] of bars) {
+  const track = document.createElement('div');
+  const bar = document.createElement('div');
+  track.className = 'bar-track';
+  bar.className = className;
+  bar.style.width = (100 * price / max) + '%';
+  track.append(bar);
+  plot.append(track);
+ }
+}
+
+function renderAnalysis(allSales) {
+ const filtered = summarize(records).sort((a, b) => b.median - a.median);
+ const highest = filtered[0];
+ el('median-answer').textContent = highest.city + ' has the highest median sale price at ' +
+  money(highest.median) + ', based on ' + integer(highest.prices.length) + ' eligible sales.';
+ for (const city of filtered) {
+  appendChartRow(el('median-rows'), city.city, [money(city.median)],
+   [[city.median, 'bar']], highest.median, city === highest);
+ }
+ el('median-chart').hidden = false;
+
+ const unfiltered = summarize(allSales).sort((a, b) => b.gap - a.gap);
+ const widest = unfiltered[0];
+ const maxPrice = Math.max(...unfiltered.flatMap(city => [city.median, city.mean]));
+ for (const city of unfiltered) {
+  appendChartRow(el('gap-rows'), city.city, [money(city.median), money(city.mean), gapPercent(city.gap)],
+   [[city.median, 'bar'], [city.mean, 'bar mean-bar']], maxPrice, city === widest);
+ }
+ el('gap-answer').textContent = widest.city + ' has the largest gap. Its mean of ' +
+  money(widest.mean) + ' is ' + money(widest.mean - widest.median) + ' (' + gapPercent(widest.gap) +
+  ') above its median of ' + money(widest.median) + ' across ' + integer(widest.prices.length) + ' sales.';
+
+ const highestPrice = widest.prices[widest.prices.length - 1];
+ const nextPrice = widest.prices[widest.prices.length - 2];
+ const withoutHighest = widest.prices.slice(0, -1);
+ const reducedMean = (widest.total - highestPrice) / withoutHighest.length;
+ const reducedMedian = median(withoutHighest);
+ const reducedGap = (reducedMean - reducedMedian) / reducedMedian;
+ el('gap-explanation').textContent = 'The highest recorded sale price was ' + money(highestPrice) +
+  ', compared with ' + money(nextPrice) + ' for the next highest. For comparison, removing just that one row ' +
+  'would lower the mean to ' + money(reducedMean) + ' and leave a median of ' + money(reducedMedian) +
+  ', for a gap of ' + gapPercent(reducedGap) + '. The chart includes all ' + integer(allSales.length) +
+  ' original rows, including extreme prices as reported by the source.';
+ el('gap-chart').hidden = false;
+}
+
 async function init(){
  try{const response=await fetch('data/college_town_home_sales.csv');if(!response.ok)throw Error('Could not load CSV ('+response.status+')');
  const rows=parseCSV(await response.text());const header=rows.shift().map((v,i)=>i===0?v.replace(/^\uFEFF/,''):v);
  const city=header.indexOf('city'),state=header.indexOf('state'),price=header.indexOf('sale_price');if([city,state,price].some(i=>i<0))throw Error('Expected fields are missing.');
- records=rows.map(r=>({city:r[city],state:r[state],price:Number(r[price])})).filter(r=>r.city&&r.state&&Number.isFinite(r.price)&&r.price>=10000&&r.price<=5000000);
+ const allSales = rows.map(row => {
+  if (!row[city] || !row[state] || !row[price]?.trim() || !Number.isSafeInteger(Number(row[price]))) {
+   throw Error('A sale is missing a city, state, or valid price.');
+  }
+  return {city: row[city], state: row[state], price: Number(row[price])};
+ });
+ records = allSales.filter(sale => sale.price >= 10000 && sale.price <= 5000000);
  if(!records.length)throw Error('No eligible sales found.');
  for(const s of [...new Set(records.map(r=>r.state))].sort()){const opt=document.createElement('option');opt.value=s;opt.textContent=s;el('state').append(opt)}
  el('countNote').textContent=integer(rows.length)+' original records; '+integer(records.length)+' eligible sales across '+new Set(records.map(r=>r.city+', '+r.state)).size+' cities.';
  for(const id of ['budget','state','sort'])el(id).addEventListener('input',render);render();
- }catch(error){el('status').textContent='Unable to load sales data. '+error.message;}
+ renderAnalysis(allSales);
+ }catch(error){
+  const message = 'Unable to load sales data. ' + error.message;
+  for (const id of ['status', 'median-answer', 'gap-answer']) el(id).textContent = message;
+ }
 }
 init();
 </script></body></html>

@@ -10,7 +10,8 @@ https://milly-mingxuan.github.io/college-town-home-explorer/
 
 ## Data notes
 
-- The original CSV contains 35,442 completed sales. The analysis keeps the 35,371 rows with prices from $10,000 to $5,000,000 inclusive, across 18 cities. The 71 excluded transactions have unusually low or high reported prices.
+- The original CSV contains 35,442 completed sales. The affordability explorer and Q1 use the 35,371 rows with prices from $10,000 to $5,000,000 inclusive, across 18 cities. The 71 excluded transactions have unusually low or high reported prices.
+- Q1 ranks city-and-state pairs by median eligible sale price. Q2 uses all 35,442 rows to compare each city’s mean and median. The percentage gap is (mean − median) / median × 100.
 - Budget match = number of eligible city sales at or below the selected budget / all eligible sales in that city. The overall share is weighted by the number of eligible sales. Median prices use all eligible sales in the city, regardless of budget.
 - No street-address deduplication is performed; different units and repeated sales can share addresses. The original dataset listing ID identifies each sale.
 - No dates or days-on-market calculation is used, because missing listing and contract dates are not random.
