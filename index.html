@@ -9,12 +9,16 @@ header{background:#123e36;color:#fff;padding:24px max(5vw,24px) 52px}nav{font-si
 main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;border:1px solid #dce5db;border-radius:16px;padding:26px;box-shadow:0 4px 16px #173c3510;margin:24px 0}.controls{margin-top:-25px;position:relative;display:grid;grid-template-columns:2fr 1fr;gap:24px}.label{font-size:14px;font-weight:bold;letter-spacing:.4px;color:#456359}output{display:block;font-size:32px;font-weight:bold;color:#17664c}input[type=range]{width:100%;accent-color:#17664c}select{width:100%;font-size:16px;padding:12px;border:1px solid #8da59a;background:#fff;border-radius:8px;color:#173c35;margin-top:8px}.ends{display:flex;justify-content:space-between;color:#536b61;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.stat{padding:22px;background:white;border:1px solid #dce5db;border-radius:14px}.stat b{font-size:clamp(24px,4vw,38px);display:block;color:#17664c}.stat span{color:#536b61;font-size:14px}h2{font-family:Georgia,serif;font-size:28px;margin:0 0 6px;font-weight:normal}.sub{color:#536b61;margin-top:0}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:#536b61;background:#f1f4ef;font-size:13px;padding:12px}td{border-bottom:1px solid #e4eae3;padding:14px 12px}td:first-child{font-weight:bold}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.bar-track{background:#e5ede5;border-radius:8px;overflow:hidden;height:10px;min-width:90px}.bar{height:100%;background:#398565;border-radius:8px}.percent{font-size:14px;color:#17664c;font-weight:bold;margin-top:5px}.table-wrap{overflow:auto}.note{font-size:14px;color:#50645a}footer{border-top:1px solid #d2dfd3;padding:24px 0;color:#50645a;font-size:14px}a{color:#17664c}button{font:inherit} @media(max-width:650px){main{padding:0 14px 24px}.controls,.stats{grid-template-columns:1fr}.panel{padding:18px}td,th{padding:10px 8px}header{padding-bottom:45px}}
 .analysis table{table-layout:fixed;min-width:420px}
 .analysis-wide table{min-width:630px}
+#rank-chart table{min-width:780px}
 .analysis th[scope=row]{background:white;color:inherit;font-size:inherit;border-bottom:1px solid #e4eae3}
 .analysis .winner th,.analysis .winner td{background:#edf6ef}
 .analysis .bar{min-width:0}
 .analysis .mean-bar,.mean-key{background:#825130}
 .analysis .bar-track + .bar-track{margin-top:5px}
 .analysis .chart-column{width:32%}
+.analysis .change-track{position:relative}
+.analysis .change-track::after{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:#536b61}
+.analysis .change-track .bar{position:absolute}
 .analysis .gap-column{width:13%}
 .analysis .num{white-space:nowrap}
 .chart-key{display:inline-block;width:.85em;height:.65em;border-radius:2px;margin-right:.35em}
@@ -51,7 +55,53 @@ main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;bo
 </table>
 </div>
 </section>
-<section class="panel"><h2>About the data</h2><p class="note" id="countNote">Figures will be calculated directly from the course CSV.</p><p>For the affordability explorer and Q1, we include sale prices between $10,000 and $5,000,000 inclusive to reduce the effect of implausible transactions. A budget match means an eligible completed sale whose recorded price is no greater than your budget. City medians use all eligible sales in each city, not only the matching sales.</p><p class="note">Rows represent completed sales, not current listings or necessarily unique properties. We never deduplicate by street address; the listing ID identifies sales. We do not use property type, days on market, lot size, tax, bathroom count or living area because these are not necessary for this analysis. Historical prices are not guarantees of present availability, and purchase price excludes financing and other costs.</p></section>
+<section class="panel analysis analysis-wide" aria-labelledby="rank-title">
+<h2 id="rank-title">Q3. How does the valid price range change city rankings?</h2>
+<p class="sub">Cities are ranked by mean sale price, highest first, before and after restricting sales to $10,000–$5,000,000 inclusive. Ranks use the unrounded means.</p>
+<p id="rank-answer" role="status">Comparing city ranks…</p>
+<p class="note" id="rank-counts"></p>
+<div class="table-wrap" id="rank-chart" role="region" aria-label="City mean sale prices and ranks before and after the price restriction" tabindex="0" hidden>
+<table aria-labelledby="rank-title">
+<thead><tr><th scope="col">City, state</th><th scope="col" class="num">All sales<br>Rank · Mean</th><th scope="col" class="num">Valid prices<br>Rank · Mean</th><th scope="col" class="num gap-column">Rank move</th><th scope="col" class="chart-column">Mean prices from $0<br><span class="chart-key mean-key" aria-hidden="true"></span>All sales <span class="chart-key median-key" aria-hidden="true"></span>Valid prices</th></tr></thead>
+<tbody id="rank-rows"></tbody>
+</table>
+</div>
+</section>
+<section class="panel analysis analysis-wide" aria-labelledby="trend-title">
+<h2 id="trend-title">Q4. How did median sale prices change from 2024 to 2025?</h2>
+<p class="sub">For each campus area, subtract the 2024 median from the 2025 median, then divide by the 2024 median and multiply by 100. Calendar years come from the closing date. Percentage changes are shown to two decimal places.</p>
+<p id="trend-answer" role="status">Comparing annual medians…</p>
+<div class="table-wrap" id="trend-chart" role="region" aria-label="Campus median sale price changes" tabindex="0" hidden>
+<table aria-labelledby="trend-title">
+<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">2024 median</th><th scope="col" class="num">2025 median</th><th scope="col" class="num gap-column">Change</th><th scope="col" class="chart-column">Decrease ← 0 → Increase</th></tr></thead>
+<tbody id="trend-rows"></tbody>
+</table>
+</div>
+</section>
+<section class="panel analysis" aria-labelledby="market-title">
+<h2 id="market-title">Q5. Where did homes spend the most and least time on the market?</h2>
+<p class="sub">Days on market run from listing to contract. Sales need both dates. Same-day contracts count as zero days.</p>
+<p id="market-answer" role="status">Calculating median days on market…</p>
+<p class="note" id="market-coverage"></p>
+<div class="table-wrap" id="market-chart" role="region" aria-label="Median days on market by campus area" tabindex="0" hidden>
+<table aria-labelledby="market-title">
+<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Median days</th><th scope="col" class="chart-column">Median from 0 days</th></tr></thead>
+<tbody id="market-rows"></tbody>
+</table>
+</div>
+</section>
+<section class="panel analysis" aria-labelledby="tax-title">
+<h2 id="tax-title">Q6. Where were property tax burdens highest and lowest?</h2>
+<p class="sub">Divide the sum of annual taxes by the sum of sale prices for the same sales, then multiply by 100. A sale qualifies if its annual tax is positive and less than 10% of its sale price. Burdens are shown to two decimal places.</p>
+<p id="tax-answer" role="status">Calculating property tax burdens…</p>
+<div class="table-wrap" id="tax-chart" role="region" aria-label="Property tax burden by campus area" tabindex="0" hidden>
+<table aria-labelledby="tax-title">
+<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Tax burden</th><th scope="col" class="chart-column">Burden from 0%</th></tr></thead>
+<tbody id="tax-rows"></tbody>
+</table>
+</div>
+</section>
+<section class="panel"><h2>About the data</h2><p class="note" id="countNote">Figures will be calculated directly from the course CSV.</p><p>The affordability explorer and Q1 use sales from $10,000 to $5,000,000 inclusive. A budget match is an eligible completed sale whose recorded price is at or below the selected budget. City medians in the explorer use all eligible city sales. Q4–Q6 also use the valid price range and group sales by the nearest campus recorded in the university field. Q1–Q6 use fixed datasets independent of the explorer controls.</p><p class="note">Rows represent completed sales. The listing ID identifies each sale, and multiple sales can share a street address. Historical prices describe past transactions and exclude financing and other costs.</p></section>
 <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. <a href="docs/data_description_sheet.md">Data description</a>.</footer>
 </main>
 <script>
@@ -112,7 +162,7 @@ function summarize(sales) {
  });
 }
 
-function appendChartRow(body, city, values, bars, max, highlight) {
+function appendChartRow(body, city, values, bars, max, highlight, diverging = false) {
  const row = body.insertRow();
  if (highlight) row.className = 'winner';
  const heading = document.createElement('th');
@@ -126,12 +176,14 @@ function appendChartRow(body, city, values, bars, max, highlight) {
  }
  const plot = row.insertCell();
  plot.setAttribute('aria-hidden', 'true');
- for (const [price, className] of bars) {
+ for (const [value, className] of bars) {
   const track = document.createElement('div');
   const bar = document.createElement('div');
-  track.className = 'bar-track';
+  track.className = diverging ? 'bar-track change-track' : 'bar-track';
   bar.className = className;
-  bar.style.width = (100 * price / max) + '%';
+  const width = max ? (diverging ? 50 : 100) * Math.abs(value) / max : 0;
+  bar.style.width = width + '%';
+  if (diverging) bar.style.left = (50 - (value < 0 ? width : 0)) + '%';
   track.append(bar);
   plot.append(track);
  }
@@ -171,17 +223,158 @@ function renderAnalysis(allSales) {
   ', for a gap of ' + gapPercent(reducedGap) + '. The chart includes all ' + integer(allSales.length) +
   ' original rows, including extreme prices as reported by the source.';
  el('gap-chart').hidden = false;
+
+ renderCityRankings(unfiltered, filtered);
+ renderCampusAnalysis(records);
+}
+
+function renderCityRankings(allCities, eligibleCities) {
+ const byMean = (a, b) => b.mean - a.mean || a.city.localeCompare(b.city);
+ const rankCities = cities => {
+  const ranked = [...cities].sort(byMean);
+  let rank = 0;
+  return ranked.map((city, index) => {
+   if (city.mean !== ranked[index - 1]?.mean) rank = index + 1;
+   return {...city, rank};
+  });
+ };
+ const before = rankCities(allCities);
+ const after = rankCities(eligibleCities);
+ const beforeByCity = new Map(before.map(city => [city.city, city]));
+ const changes = after.map(city => {
+  const previous = beforeByCity.get(city.city);
+  return {city, previous, move: previous.rank - city.rank};
+ });
+ const moved = changes.filter(({move}) => move !== 0);
+ const rankMove = move => move > 0 ? `Up ${move}` : `Down ${Math.abs(move)}`;
+ const maxMean = Math.max(before[0].mean, after[0].mean);
+ for (const {city, previous, move} of changes) {
+  appendChartRow(el('rank-rows'), city.city,
+   [`#${previous.rank} · ${money(previous.mean)}`, `#${city.rank} · ${money(city.mean)}`, move ? rankMove(move) : '—'],
+   [[previous.mean, 'bar mean-bar'], [city.mean, 'bar']], maxMean, move !== 0);
+ }
+ const leaders = cities => cities.filter(city => city.rank === 1)
+  .map(city => `${city.city} (${money(city.mean)})`).join(' and ');
+ el('rank-answer').textContent = `The top rank goes to ${leaders(before)} with all sales and ` +
+  `to ${leaders(after)} within the valid range. ` +
+  `${moved.length} of ${changes.length} cities change rank.` +
+  (moved.length ? ' ' + moved.map(({city, previous, move}) =>
+   `${city.city} moves ${rankMove(move).toLowerCase()} from #${previous.rank} (${money(previous.mean)}) to #${city.rank} (${money(city.mean)})`
+  ).join('. ') + '.' : '');
+ const totalSales = before.reduce((sum, city) => sum + city.prices.length, 0);
+ const eligibleSales = after.reduce((sum, city) => sum + city.prices.length, 0);
+ el('rank-counts').textContent = `The comparison uses ${integer(totalSales)} recorded sales and ` +
+  `${integer(eligibleSales)} sales within the valid range. Means are displayed to the nearest cent.`;
+ el('rank-chart').hidden = false;
+}
+
+function renderCampusAnalysis(sales) {
+ const campuses = new Map();
+ for (const {campus, price, saleDate, listDate, contractDate, tax} of sales) {
+  if (!campuses.has(campus)) {
+   campuses.set(campus, {campus, prices2024: [], prices2025: [], days: [], taxCents: 0, taxPrices: 0, taxCount: 0});
+  }
+  const area = campuses.get(campus);
+  const year = saleDate.slice(0, 4);
+  if (year === '2024') area.prices2024.push(price);
+  if (year === '2025') area.prices2025.push(price);
+  if (listDate && contractDate) {
+   area.days.push((Date.parse(contractDate) - Date.parse(listDate)) / 86400000);
+  }
+  if (tax > 0 && tax < price / 10) {
+   area.taxCents += Math.round(tax * 100);
+   area.taxPrices += price;
+   area.taxCount++;
+  }
+ }
+ const areas = [...campuses.values()];
+ renderPriceTrend(areas);
+ renderMarketTime(areas, sales.length);
+ renderTaxBurden(areas);
+}
+
+const ascending = (a, b) => a - b;
+const medianOf = values => values.length ? median(values.sort(ascending)) : null;
+const byValue = (a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity) || a.campus.localeCompare(b.campus);
+const signedPercent = value => (value > 0 ? '+' : '') + gapPercent(value);
+const describeAreas = (areas, format) => areas.map(({campus, value}) => `${campus} (${format(value)})`).join(', ');
+
+function renderPriceTrend(areas) {
+ const rows = areas.map(({campus, prices2024, prices2025}) => {
+  const earlier = medianOf(prices2024);
+  const later = medianOf(prices2025);
+  return {campus, earlier, later, value: earlier === null || later === null ? null : (later - earlier) / earlier};
+ }).sort(byValue);
+ const max = Math.max(0, ...rows.map(row => Math.abs(row.value)));
+ const largest = rows[0]?.value;
+ const leaders = rows.filter(row => largest > 0 && row.value === largest);
+ const declines = rows.filter(row => row.value < 0);
+ const describeChange = rows => rows.map(({campus, earlier, later, value}) =>
+  `${campus} (${signedPercent(value)}, from ${money(earlier)} to ${money(later)})`
+ ).join(', ');
+ for (const {campus, earlier, later, value} of rows) {
+  const bars = value === null ? [] : [[value, value < 0 ? 'bar mean-bar' : 'bar']];
+  appendChartRow(el('trend-rows'), campus,
+   [earlier === null ? '—' : money(earlier), later === null ? '—' : money(later), value === null ? '—' : signedPercent(value)],
+   bars, max, largest > 0 && value === largest, true);
+ }
+ el('trend-answer').textContent = (leaders.length
+  ? 'The largest increase occurred at ' + describeChange(leaders) + '. '
+  : 'No campus area with data for both years had an increase. ') +
+  (declines.length ? 'Prices fell at ' + describeChange(declines) + '.' : 'No campus area with data for both years had a decrease.');
+ el('trend-chart').hidden = false;
+}
+
+function renderMarketTime(areas, eligibleCount) {
+ const rows = areas.map(({campus, days}) => ({campus, count: days.length, value: medianOf(days)})).sort(byValue);
+ renderCampusRange('market', rows, value => `${value} days`, String,
+  'Homes took the longest to go under contract at', 'Homes went under contract fastest at');
+ const included = rows.reduce((sum, row) => sum + row.count, 0);
+ el('market-coverage').textContent = `Both dates were available for ${integer(included)} of ${integer(eligibleCount)} valid-price sales. ` +
+  'Coverage varies by campus area, and off-market sales often lack listing dates.';
+}
+
+function renderTaxBurden(areas) {
+ const rows = areas.map(({campus, taxCents, taxPrices, taxCount}) => ({
+  campus, count: taxCount, value: taxCount ? taxCents / (100 * taxPrices) : null
+ })).sort(byValue);
+ renderCampusRange('tax', rows, gapPercent, gapPercent,
+  'The highest burden was at', 'The lowest burden was at');
+}
+
+function renderCampusRange(id, rows, formatAnswer, formatCell, highLabel, lowLabel) {
+ const observed = rows.filter(row => row.value !== null);
+ const high = observed[0]?.value;
+ const low = observed.at(-1)?.value;
+ for (const {campus, count, value} of rows) {
+  appendChartRow(el(id + '-rows'), campus, [integer(count), value === null ? '—' : formatCell(value)],
+   value === null ? [] : [[value, 'bar']], high, value === high || value === low);
+ }
+ el(id + '-answer').textContent = observed.length
+  ? `${highLabel} ${describeAreas(observed.filter(row => row.value === high), formatAnswer)}. ` +
+   `${lowLabel} ${describeAreas(observed.filter(row => row.value === low), formatAnswer)}.`
+  : 'No eligible sales were available for this calculation.';
+ el(id + '-chart').hidden = false;
 }
 
 async function init(){
  try{const response=await fetch('data/college_town_home_sales.csv');if(!response.ok)throw Error('Could not load CSV ('+response.status+')');
  const rows=parseCSV(await response.text());const header=rows.shift().map((v,i)=>i===0?v.replace(/^\uFEFF/,''):v);
- const city=header.indexOf('city'),state=header.indexOf('state'),price=header.indexOf('sale_price');if([city,state,price].some(i=>i<0))throw Error('Expected fields are missing.');
+ const [city, state, price, campus, saleDate, listDate, contractDate, tax] =
+  ['city', 'state', 'sale_price', 'university', 'sale_date', 'list_date', 'contract_date', 'tax_annual_amount']
+   .map(field => header.indexOf(field));
+ if ([city, state, price, campus, saleDate, listDate, contractDate, tax].some(i => i < 0)) {
+  throw Error('Expected fields are missing.');
+ }
  const allSales = rows.map(row => {
   if (!row[city] || !row[state] || !row[price]?.trim() || !Number.isSafeInteger(Number(row[price]))) {
    throw Error('A sale is missing a city, state, or valid price.');
   }
-  return {city: row[city], state: row[state], price: Number(row[price])};
+  return {
+   city: row[city], state: row[state], price: Number(row[price]), campus: row[campus],
+   saleDate: row[saleDate], listDate: row[listDate], contractDate: row[contractDate],
+   tax: row[tax] === '' ? null : Number(row[tax])
+  };
  });
  records = allSales.filter(sale => sale.price >= 10000 && sale.price <= 5000000);
  if(!records.length)throw Error('No eligible sales found.');
@@ -191,7 +384,9 @@ async function init(){
  renderAnalysis(allSales);
  }catch(error){
   const message = 'Unable to load sales data. ' + error.message;
-  for (const id of ['status', 'median-answer', 'gap-answer']) el(id).textContent = message;
+  for (const id of ['status', 'median-answer', 'gap-answer', 'rank-answer', 'trend-answer', 'market-answer', 'tax-answer']) {
+   el(id).textContent = message;
+  }
  }
 }
 init();
