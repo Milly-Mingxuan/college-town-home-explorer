@@ -23,6 +23,17 @@ main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;bo
 .analysis .num{white-space:nowrap}
 .chart-key{display:inline-block;width:.85em;height:.65em;border-radius:2px;margin-right:.35em}
 .median-key{background:#398565}
+.question-controls{display:flex;flex-wrap:wrap;gap:12px 20px;margin:16px 0}
+.question-controls label{flex:1 1 200px;min-width:0}
+.question-controls input{width:100%;font:inherit;color:#173c35;border:1px solid #8da59a;border-radius:8px;padding:10px 12px;margin-top:8px}
+.question .dot-track{position:relative;margin:0 6px;height:2px;background:#8da59a}
+.question .dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#17664c}
+.question svg:not([hidden]){display:block;width:100%;height:auto}
+.question .month-data{margin-top:10px}
+.question .month-data table{table-layout:auto;min-width:0}
+.question .histogram{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}
+.question .hist-bin{height:120px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #8da59a}
+.question .hist-bin .bar{width:60%;border-radius:4px 4px 0 0}
 </style></head>
 <body><header><nav>Campus Home Explorer · Housing research</nav><h1>Where can you<br>afford a home?</h1><p>One budget, many college towns. Explore completed home sales and see where your buying power would have gone furthest.</p></header>
 <main>
@@ -100,6 +111,50 @@ main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;bo
 <tbody id="tax-rows"></tbody>
 </table>
 </div>
+</section>
+<section class="panel analysis question" aria-labelledby="q7-title">
+<h2 id="q7-title">Q7. Which city has the lowest median price for this bedroom count?</h2>
+<p class="sub">Uses sales from $10,000 to $5,000,000 inclusive.</p>
+<div class="question-controls"><label class="label">Exact bedroom count<select id="q7-beds" disabled></select></label></div>
+<p id="q7-answer" role="status">Loading sales…</p>
+<div class="table-wrap" role="region" aria-label="City median sale price bar chart" tabindex="0">
+<table aria-labelledby="q7-title"><thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median price</th><th scope="col" class="num">Sales</th><th scope="col" class="chart-column">Price from $0</th></tr></thead><tbody id="q7-rows"></tbody></table>
+</div>
+</section>
+<section class="panel analysis question" aria-labelledby="q8-title">
+<h2 id="q8-title">Q8. Where did homes in this price range go under contract fastest?</h2>
+<p class="sub">Uses sales from $10,000 to $5,000,000 inclusive. Days on market run from listing to contract. Sales need both dates to qualify.</p>
+<div class="question-controls">
+<label class="label">Minimum sale price ($)<input id="q8-min" type="number" step="any" value="10000" disabled></label>
+<label class="label">Maximum sale price ($)<input id="q8-max" type="number" step="any" value="5000000" disabled></label>
+</div>
+<p id="q8-answer" role="status">Loading sales…</p>
+<div class="table-wrap" role="region" aria-label="City median days on market dot plot" tabindex="0">
+<table aria-labelledby="q8-title"><thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median days</th><th scope="col" class="num">Sales</th><th scope="col" class="chart-column" id="q8-scale">Days on market</th></tr></thead><tbody id="q8-rows"></tbody></table>
+</div>
+</section>
+<section class="panel analysis question" aria-labelledby="q9-title">
+<h2 id="q9-title">Q9. Which month had the most sales in this city and year?</h2>
+<p class="sub">Counts every sale with a closing date, regardless of price.</p>
+<div class="question-controls">
+<label class="label">City, state<select id="q9-city" disabled></select></label>
+<label class="label">Closing year<select id="q9-year" disabled></select></label>
+</div>
+<p id="q9-answer" role="status">Loading sales…</p>
+<svg id="q9-chart" viewBox="0 0 480 160" role="img" aria-label="Monthly sales line chart" hidden></svg>
+<div class="table-wrap month-data"><table aria-labelledby="q9-title"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Sales</th></tr></thead><tbody id="q9-rows"></tbody></table></div>
+</section>
+<section class="panel analysis question" aria-labelledby="q10-title">
+<h2 id="q10-title">Q10. How close to campus were homes within this budget?</h2>
+<p class="sub">Uses sales from $10,000 to $5,000,000 inclusive. Distances are straight-line miles to the recorded campus.</p>
+<div class="question-controls">
+<label class="label">Campus area<select id="q10-campus" disabled></select></label>
+<label class="label">Maximum budget ($)<input id="q10-max" type="number" step="any" value="500000" disabled></label>
+<label class="label">Minimum bedroom count<select id="q10-beds" disabled></select></label>
+</div>
+<p id="q10-answer" role="status">Loading sales…</p>
+<h3 id="q10-distance-title">Sales by distance from campus</h3>
+<div id="q10-chart" class="histogram" role="group" aria-labelledby="q10-distance-title"></div>
 </section>
 <section class="panel"><h2>About the data</h2><p class="note" id="countNote">Figures will be calculated directly from the course CSV.</p><p>The affordability explorer and Q1 use sales from $10,000 to $5,000,000 inclusive. A budget match is an eligible completed sale whose recorded price is at or below the selected budget. City medians in the explorer use all eligible city sales. Q4–Q6 also use the valid price range and group sales by the nearest campus recorded in the university field. Q1–Q6 use fixed datasets independent of the explorer controls.</p><p class="note">Rows represent completed sales. The listing ID identifies each sale, and multiple sales can share a street address. Historical prices describe past transactions and exclude financing and other costs.</p></section>
 <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. <a href="docs/data_description_sheet.md">Data description</a>.</footer>
@@ -357,13 +412,145 @@ function renderCampusRange(id, rows, formatAnswer, formatCell, highLabel, lowLab
  el(id + '-chart').hidden = false;
 }
 
+function setupInteractiveQuestions(sales, eligibleSales) {
+ const cityName = sale => sale.city + ', ' + sale.state;
+ const cities = [...new Set(sales.map(cityName))].sort((a, b) => a.localeCompare(b));
+ const beds = Array.from({length: Math.max(...sales.map(sale => sale.beds)) + 1}, (_, count) => count);
+ const campuses = [...new Set(sales.map(sale => sale.campus))].sort();
+ const years = [...new Set(sales.filter(sale => sale.saleDate).map(sale => sale.saleDate.slice(0, 4)))].sort().reverse();
+ const months = Array.from({length: 12}, (_, month) =>
+  new Intl.DateTimeFormat('en-US', {month: 'long', timeZone: 'UTC'}).format(Date.UTC(2000, month)));
+ const marketSales = eligibleSales.filter(sale => sale.listDate && sale.contractDate).map(sale => ({
+  ...sale, days: (Date.parse(sale.contractDate) - Date.parse(sale.listDate)) / 86400000
+ }));
+
+ function fill(id, choices, initial = choices[0]) {
+  el(id).replaceChildren(...choices.map(value => new Option(value, value)));
+  el(id).value = initial;
+ }
+
+ function bind(ids, update) {
+  for (const id of ids) {
+   el(id).disabled = false;
+   el(id).addEventListener('input', update);
+  }
+  update();
+ }
+
+ function cityResults(id, qualifying, measure, format, winnerLabel, dotPlot = false) {
+  const groups = new Map(cities.map(city => [city, []]));
+  for (const sale of qualifying) groups.get(cityName(sale)).push(measure(sale));
+  const results = [...groups].map(([city, values]) => ({city, count: values.length, value: medianOf(values)}));
+  const measured = results.filter(row => row.count);
+  const best = measured.length ? Math.min(...measured.map(row => row.value)) : null;
+  const low = Math.min(0, ...measured.map(row => row.value));
+  const high = Math.max(0, ...measured.map(row => row.value));
+  const winners = measured.filter(row => row.value === best);
+  const body = el(id + '-rows');
+  body.replaceChildren();
+  if (dotPlot) el('q8-scale').textContent = measured.length ? `Days (${low} to ${high})` : 'Days on market';
+  for (const {city, count, value} of results) {
+   appendChartRow(body, city, [count ? format(value) : '—', integer(count)],
+    count && !dotPlot ? [[value, 'bar']] : [], high, count > 0 && value === best);
+   if (dotPlot && count) {
+    const track = document.createElement('div');
+    const dot = document.createElement('div');
+    track.className = 'dot-track';
+    dot.className = 'dot';
+    dot.style.left = (high === low ? 0 : (value - low) / (high - low) * 100) + '%';
+    track.append(dot);
+    body.lastElementChild.lastElementChild.append(track);
+   }
+  }
+  el(id + '-answer').textContent = winners.length
+   ? `${winnerLabel} ${format(best)}${dotPlot ? (best === 1 ? " day" : " days") : ""} in ${winners.map(({city, count}) => `${city} (${integer(count)} ${count === 1 ? 'sale' : 'sales'})`).join(', ')}.`
+   : '0 qualifying sales. No median is available.';
+ }
+
+ fill('q7-beds', beds, 3);
+ bind(['q7-beds'], () => cityResults('q7', eligibleSales.filter(sale => sale.beds === Number(el('q7-beds').value)),
+  sale => sale.price, money, 'Lowest median sale price is'));
+
+ function readPrice(id) {
+  const value = el(id).valueAsNumber;
+  return Number.isFinite(value) ? value : null;
+ }
+
+ bind(['q8-min', 'q8-max'], () => {
+  const min = readPrice('q8-min');
+  const max = readPrice('q8-max');
+  const valid = min !== null && max !== null && min <= max;
+  cityResults('q8', valid ? marketSales.filter(sale => sale.price >= min && sale.price <= max) : [],
+   sale => sale.days, value => integer(value), 'Shortest median time on market is', true);
+  if (!valid) el('q8-answer').textContent = 'Enter both prices with the minimum at or below the maximum.';
+ });
+
+ fill('q9-city', cities);
+ fill('q9-year', years);
+ bind(['q9-city', 'q9-year'], () => {
+  const city = el('q9-city').value;
+  const year = el('q9-year').value;
+  const counts = months.map(() => 0);
+  for (const sale of sales) {
+   if (sale.saleDate.startsWith(year + '-') && cityName(sale) === city) {
+    counts[Number(sale.saleDate.slice(5, 7)) - 1]++;
+   }
+  }
+  const peak = Math.max(...counts);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const busiest = months.filter((_, month) => peak > 0 && counts[month] === peak);
+  el('q9-answer').textContent = total
+   ? `${city} recorded ${integer(total)} sales in ${year}. Busiest: ${busiest.join(', ')} (${integer(peak)} ${peak === 1 ? 'sale' : 'sales'}${busiest.length > 1 ? ' each' : ''}).`
+   : `${city} recorded 0 sales in ${year}. There is no busiest month.`;
+
+  const points = counts.map((count, month) => [24 + month * 39, 130 - count * 108 / (peak || 1)]);
+  const chart = el('q9-chart');
+  chart.innerHTML = `<path d="M24 22V130H453" fill="none" stroke="#8da59a"/>
+   <text x="19" y="26" text-anchor="end" font-size="10">${peak || ''}</text>
+   <text x="19" y="133" text-anchor="end" font-size="10">0</text>
+   <polyline points="${points.map(point => point.join(',')).join(' ')}" fill="none" stroke="#17664c" stroke-width="2"/>
+   ${points.map(([x, y], month) => `<circle cx="${x}" cy="${y}" r="3" fill="#17664c"/>
+    <text x="${x}" y="150" text-anchor="middle" font-size="11">${months[month].slice(0, 3)}</text>`).join('')}`;
+  chart.removeAttribute('hidden');
+  const body = el('q9-rows');
+  body.replaceChildren();
+  for (const [month, count] of counts.entries()) {
+   appendChartRow(body, months[month], [integer(count)], [], 0, peak > 0 && count === peak);
+   body.lastElementChild.deleteCell(-1);
+  }
+ });
+
+ fill('q10-campus', campuses);
+ fill('q10-beds', beds, 3);
+ bind(['q10-campus', 'q10-max', 'q10-beds'], () => {
+  const campus = el('q10-campus').value;
+  const budget = readPrice('q10-max');
+  const minimumBeds = Number(el('q10-beds').value);
+  const distances = budget === null ? [] : eligibleSales
+   .filter(sale => sale.campus === campus && sale.price <= budget && sale.beds >= minimumBeds)
+   .map(sale => sale.distance);
+  const middle = medianOf(distances);
+  const distanceFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  el('q10-answer').textContent = budget === null ? 'Enter a maximum budget.'
+   : middle === null ? '0 qualifying sales. No median distance is available.'
+   : `${campus} had ${integer(distances.length)} qualifying ${distances.length === 1 ? 'sale' : 'sales'} with a median distance of ${distanceFormat.format(middle)} miles.`;
+  const labels = ['0–<2 mi', '2–<5 mi', '5–<10 mi', '10+ mi'];
+  const bins = [0, 0, 0, 0];
+  for (const distance of distances) bins[[2, 5, 10].filter(bound => distance >= bound).length]++;
+  const peak = Math.max(...bins, 1);
+  el('q10-chart').innerHTML = bins.map((count, index) =>
+   `<div><strong>${integer(count)}</strong><div class="hist-bin" aria-hidden="true">
+   <div class="bar" style="height:${count / peak * 100}%"></div></div>${labels[index]}</div>`).join('');
+ });
+}
+
 async function init(){
  try{const response=await fetch('data/college_town_home_sales.csv');if(!response.ok)throw Error('Could not load CSV ('+response.status+')');
  const rows=parseCSV(await response.text());const header=rows.shift().map((v,i)=>i===0?v.replace(/^\uFEFF/,''):v);
- const [city, state, price, campus, saleDate, listDate, contractDate, tax] =
-  ['city', 'state', 'sale_price', 'university', 'sale_date', 'list_date', 'contract_date', 'tax_annual_amount']
+ const [city, state, price, campus, saleDate, listDate, contractDate, tax, beds, distance] =
+  ['city', 'state', 'sale_price', 'university', 'sale_date', 'list_date', 'contract_date', 'tax_annual_amount', 'beds', 'miles_to_campus']
    .map(field => header.indexOf(field));
- if ([city, state, price, campus, saleDate, listDate, contractDate, tax].some(i => i < 0)) {
+ if ([city, state, price, campus, saleDate, listDate, contractDate, tax, beds, distance].some(i => i < 0)) {
   throw Error('Expected fields are missing.');
  }
  const allSales = rows.map(row => {
@@ -373,7 +560,8 @@ async function init(){
   return {
    city: row[city], state: row[state], price: Number(row[price]), campus: row[campus],
    saleDate: row[saleDate], listDate: row[listDate], contractDate: row[contractDate],
-   tax: row[tax] === '' ? null : Number(row[tax])
+   tax: row[tax] === '' ? null : Number(row[tax]),
+   beds: Number(row[beds]), distance: Number(row[distance])
   };
  });
  records = allSales.filter(sale => sale.price >= 10000 && sale.price <= 5000000);
@@ -382,9 +570,11 @@ async function init(){
  el('countNote').textContent=integer(rows.length)+' original records; '+integer(records.length)+' eligible sales across '+new Set(records.map(r=>r.city+', '+r.state)).size+' cities.';
  for(const id of ['budget','state','sort'])el(id).addEventListener('input',render);render();
  renderAnalysis(allSales);
+ setupInteractiveQuestions(allSales, records);
  }catch(error){
   const message = 'Unable to load sales data. ' + error.message;
-  for (const id of ['status', 'median-answer', 'gap-answer', 'rank-answer', 'trend-answer', 'market-answer', 'tax-answer']) {
+  for (const id of ['status', 'median-answer', 'gap-answer', 'rank-answer', 'trend-answer', 'market-answer', 'tax-answer',
+   'q7-answer', 'q8-answer', 'q9-answer', 'q10-answer']) {
    el(id).textContent = message;
   }
  }
