@@ -2,7 +2,9 @@
 
 ## What this site is for
 
-Campus Home Explorer helps prospective buyers and people interested in college-town housing compare historical sale prices using one purchase budget. Users can adjust their budget, filter by state, and sort cities by the share of transactions within budget, median sale price, or number of matching sales.
+Campus Home Explorer compares completed home sales near college campuses. Filter by state, city, campus area, closing year, bedrooms, sale price, campus distance, and garage status. Select a city on the map, compare two cities side by side, and sort the city results using the table headers.
+
+Copy the browser URL to share the explorer settings. The purchase budget sets the threshold for the budget metrics. The separate sale-price range filters the underlying sales. Select Light mode or Dark mode in the header to change the display.
 
 ## Live site
 
@@ -17,7 +19,8 @@ https://milly-mingxuan.github.io/college-town-home-explorer/
 - Q5 calculates median days from listing to contract. It uses the 28,028 valid-price sales with both dates, including 383 same-day contracts. Date coverage varies by campus.
 - Q6 divides total annual taxes by total sale prices for the same 34,683 qualifying transactions, then multiplies by 100. It uses positive annual taxes strictly below 10% of the corresponding sale price.
 - Q4–Q6 group by the recorded university. All six questions are independent of the affordability controls.
-- Budget match = number of eligible city sales at or below the selected budget / all eligible sales in that city. The overall share is weighted by the number of eligible sales. Median prices use all eligible sales in the city, regardless of budget.
+- Budget match = number of eligible city sales at or below the selected budget / all eligible sales in that city. The overall share is weighted by the number of eligible sales. Median prices use the sales that match the other explorer filters, regardless of budget. The side-by-side comparison also ignores the city filter so both cities can be shown.
+- Missing garage flags are Unknown. An explicit closing year, bedroom count, or distance range excludes rows missing that field. City markers use component-wise median latitude and longitude across recorded sales with coordinates.
 - No street-address deduplication is performed; different units and repeated sales can share addresses. The original dataset listing ID identifies each sale.
 - This is a historical comparison, not an active inventory search or a measure of borrowing eligibility. All prices exclude financing and other transaction costs.
 - The five supplied data files remain unchanged.
