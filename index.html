@@ -34,15 +34,122 @@ main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;bo
 .question .histogram{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}
 .question .hist-bin{height:120px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #8da59a}
 .question .hist-bin .bar{width:60%;border-radius:4px 4px 0 0}
+:root{color-scheme:light;--surface:#fff;--page:#f1f4ef;--ink:#19332e;--muted:#4a6258;--border:#cfded2;--control-border:#78948a;--accent:#17664c;--tint:#edf6ef;--track:#e5ede5;--map:#e2ecec;--land:#f6f4e9;--boundaries:#aab8ae}
+:root[data-theme=dark]{color-scheme:dark;--surface:#182c29;--page:#10211f;--ink:#e6f1eb;--muted:#b3cac0;--border:#3a554d;--control-border:#76958a;--accent:#95e5bd;--tint:#233f36;--track:#304b43;--map:#152831;--land:#2d443d;--boundaries:#729187}
+body{color:var(--ink);background:var(--page)}
+.panel,.stat,.analysis th[scope=row]{background:var(--surface);border-color:var(--border)}
+.panel,.stat,td,.analysis th[scope=row],footer{border-color:var(--border)}
+.label,.ends,.sub,.stat span,.note,footer{color:var(--muted)}
+output,.stat b,.percent,a{color:var(--accent)}
+input[type=range]{accent-color:var(--accent);min-height:24px}
+select,.question-controls input,input[type=number],.section-heading button,.map-cities button{color:var(--ink);background:var(--surface);border:1px solid var(--control-border);border-radius:8px}
+input[type=number]{display:block;width:100%;padding:10px 12px;margin-top:8px;font:inherit}
+select{max-width:100%;text-overflow:ellipsis}
+th{background:var(--page);color:var(--muted)}
+.analysis .winner th,.analysis .winner td{background:var(--tint)}
+:root[data-theme=dark] .bar,:root[data-theme=dark] .median-key{background:#82c9a7}
+:root[data-theme=dark] .analysis .mean-bar,:root[data-theme=dark] .mean-key{background:#e6a97e}
+:root[data-theme=dark] .question .dot{background:var(--accent)}
+.bar-track{background:var(--track)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.header-top,.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#theme-toggle{background:#204e43;color:white;border:1px solid #bfe4cd;border-radius:8px;padding:8px 12px;cursor:pointer}
+#theme-toggle:focus-visible{outline-color:white}
+.section-heading button,.map-cities button{padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.controls .section-heading,.budget-control,.filter-grid{grid-column:1/-1}
+.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.controls label,.comparison label,legend{font-weight:bold;color:var(--muted);font-size:14px}
+.controls fieldset{min-width:0;margin:0;padding:10px 12px 12px;border:1px solid var(--border);border-radius:8px}
+.bound-grid,.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat b{font-size:clamp(20px,2.3vw,30px);overflow-wrap:anywhere}
+.stat{padding:16px}
+.comparison>div{padding:14px;border:1px solid var(--border);border-radius:10px}
+.comparison dl{display:grid;gap:4px;margin-bottom:0}
+.comparison dd{margin:0 0 8px;font-size:1.25rem;color:var(--accent);font-weight:bold}
+.map{position:relative;aspect-ratio:960/420;background:var(--map);border-radius:10px;border:1px solid var(--border);overflow:hidden}
+.map canvas,.map-markers{position:absolute;inset:0;width:100%;height:100%}
+.map-marker{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;color:#fff;background:#17664c;border:2px solid #fff;box-shadow:0 1px 4px #0006;cursor:pointer;font-size:12px;font-weight:bold}
+.map-marker.single::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.map-marker.active,.map-marker[aria-expanded=true]{background:#8a3d24;z-index:1}
+.map-marker:focus-visible{z-index:2}
+.map-cities:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.map-credit{margin-bottom:0}
+#explorer-results,.insights-table{min-width:560px}
+#explorer-results th button{border:0;background:transparent;color:inherit;font-weight:bold;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#explorer-results th[aria-sort=ascending] button::after{content:" ↑"}
+#explorer-results th[aria-sort=descending] button::after{content:" ↓"}
+.prose p,.prose li{max-width:78ch}
+.prose li+li{margin-top:8px}
+.insights-table caption{text-align:left;font-weight:bold;margin:0 0 8px}
+.insights-table tbody th{background:var(--surface);border-bottom:1px solid var(--border)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.controls{grid-template-columns:1fr}.stats,.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map{overflow:visible}.map-marker{width:21px;height:21px}.stat{padding:12px}}
+@media(max-width:380px){.comparison{gap:6px}.comparison>div{padding:8px}}
 </style></head>
-<body><header><nav>Campus Home Explorer · Housing research</nav><h1>Where can you<br>afford a home?</h1><p>One budget, many college towns. Explore completed home sales and see where your buying power would have gone furthest.</p></header>
+<body><header><div class="header-top"><nav>Campus Home Explorer · Housing research</nav><button id="theme-toggle" type="button">Dark mode</button></div><h1>Where can you<br>afford a home?</h1><p>One budget, many college towns. Explore completed home sales and see where your buying power would have gone furthest.</p></header>
 <main>
-<section class="panel controls" aria-label="Budget filters">
-<div><label class="label" for="budget">YOUR PURCHASE BUDGET</label><output id="budgetLabel" for="budget">$300,000</output><input id="budget" type="range" min="50000" max="1500000" step="25000" value="300000"><div class="ends"><span>$50k</span><span>$1.5m</span></div></div>
-<div><label class="label" for="state">STATE</label><select id="state"><option value="">All states</option></select><label class="label" for="sort">SORT BY</label><select id="sort"><option value="share">Highest budget match</option><option value="median">Lowest median price</option><option value="count">Most matching sales</option></select></div>
+<section class="panel controls" aria-labelledby="filters-title">
+<div class="section-heading"><h2 id="filters-title">Explore historical sales</h2><button id="reset-filters" type="button">Reset filters</button></div>
+<div class="budget-control"><label class="label" for="budget">Purchase budget</label><output id="budgetLabel" for="budget">$300,000</output><input id="budget" type="range" min="50000" max="1500000" step="25000" value="300000"><div class="ends"><span>$50k</span><span>$1.5m</span></div></div>
+<div class="filter-grid">
+<label>State<select id="state"><option value="">All states</option></select></label>
+<label>City<select id="city"><option value="">All cities</option></select></label>
+<label>Campus area<select id="campus"><option value="">All campuses</option></select></label>
+<label>Sale year<select id="year"><option value="">All years</option></select></label>
+<label>Bedrooms<select id="bedrooms"><option value="">Any bedroom count</option></select></label>
+<label>Garage<select id="garage"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select></label>
+</div>
+<fieldset>
+<legend>Sale price range</legend>
+<div class="bound-grid">
+<label>Minimum ($)<input id="price-min" type="number" min="10000" max="5000000" step="1" value="10000"></label>
+<label>Maximum ($)<input id="price-max" type="number" min="10000" max="5000000" step="1" value="5000000"></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Distance to nearest campus</legend>
+<div class="bound-grid">
+<div><label for="distance-min">Minimum (miles)</label><input id="distance-min" type="number"><input id="distance-min-slider" type="range" aria-label="Minimum campus distance in miles"></div>
+<div><label for="distance-max">Maximum (miles)</label><input id="distance-max" type="number"><input id="distance-max-slider" type="range" aria-label="Maximum campus distance in miles"></div>
+</div>
+</fieldset>
 </section>
-<section class="stats" aria-label="Key results" aria-live="polite"><div class="stat"><span>Historical sales in budget</span><b id="matches">—</b></div><div class="stat"><span>Share within budget</span><b id="share">—</b></div><div class="stat"><span>Best matching city</span><b id="best" style="font-size:25px">—</b></div></section>
-<section class="panel"><h2>Compare college towns</h2><p class="sub">Share of eligible historical sales at or below your selected budget. Adjust the budget to update the ranking.</p><p id="status" role="status">Loading home sales data…</p><div class="table-wrap"><table><thead><tr><th>City, State</th><th class="num">Median price</th><th class="num">Sales in budget</th><th class="num">Eligible sales</th><th>Budget match</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<section class="stats" aria-label="Key results" aria-live="polite">
+<div class="stat"><span>Sales after filters</span><b id="filtered-sales">—</b></div>
+<div class="stat"><span>Median sale price</span><b id="filtered-median">—</b></div>
+<div class="stat"><span>Historical sales in budget</span><b id="matches">—</b></div>
+<div class="stat"><span>Share within budget</span><b id="share">—</b></div>
+<div class="stat"><span>Best matching city</span><b id="best">—</b></div>
+</section>
+<section class="panel" aria-labelledby="map-title">
+<div class="section-heading"><h2 id="map-title">College-town map</h2><button id="clear-city" type="button">Clear city</button></div>
+<p class="sub">Select a marker to filter by city. Grouped markers open a list of nearby cities.</p>
+<div class="map" id="city-map"><canvas width="960" height="420" aria-hidden="true"></canvas><div class="map-markers" id="map-markers" aria-label="Map markers"></div></div>
+<div id="map-cities" class="map-cities" aria-label="Cities near the selected marker" hidden></div>
+<p class="note map-credit">State boundaries from the U.S. Census Bureau via <a href="https://github.com/topojson/us-atlas">US Atlas</a>.</p>
+</section>
+<section class="panel" aria-labelledby="comparison-title">
+<h2 id="comparison-title">Compare two cities</h2>
+<p class="sub">Both cities use the selected state, campus, year, bedrooms, price, distance, and garage filters. The explorer’s city selection and purchase budget do not limit the comparison.</p>
+<div class="comparison" id="comparison">
+<div><label for="compare-a">First city</label><select id="compare-a"></select><dl id="compare-a-stats"></dl></div>
+<div><label for="compare-b">Second city</label><select id="compare-b"></select><dl id="compare-b-stats"></dl></div>
+</div>
+</section>
+<section class="panel">
+<h2>College-town results</h2><p class="sub">Medians use all filtered sales in each city. Budget match is the share of those sales at or below your purchase budget.</p>
+<p id="status" role="status">Loading home sales data…</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="College-town results table"><table id="explorer-results"><thead><tr>
+<th scope="col"><button type="button" data-sort="city">City, State</button></th>
+<th scope="col" class="num"><button type="button" data-sort="median">Median price</button></th>
+<th scope="col" class="num"><button type="button" data-sort="count">Sales in budget</button></th>
+<th scope="col" class="num"><button type="button" data-sort="total">Filtered sales</button></th>
+<th scope="col"><button type="button" data-sort="share">Budget match</button></th>
+</tr></thead><tbody id="results"></tbody></table></div>
+</section>
 <section class="panel analysis" aria-labelledby="median-title">
 <h2 id="median-title">Q1. Which city has the highest median sale price?</h2>
 <p class="sub">Completed sales from $10,000 to $5,000,000, inclusive, grouped by city and state.</p>
@@ -156,7 +263,40 @@ main{max-width:1180px;margin:auto;padding:0 24px 48px}.panel{background:white;bo
 <h3 id="q10-distance-title">Sales by distance from campus</h3>
 <div id="q10-chart" class="histogram" role="group" aria-labelledby="q10-distance-title"></div>
 </section>
-<section class="panel"><h2>About the data</h2><p class="note" id="countNote">Figures will be calculated directly from the course CSV.</p><p>The affordability explorer and Q1 use sales from $10,000 to $5,000,000 inclusive. A budget match is an eligible completed sale whose recorded price is at or below the selected budget. City medians in the explorer use all eligible city sales. Q4–Q6 also use the valid price range and group sales by the nearest campus recorded in the university field. Q1–Q6 use fixed datasets independent of the explorer controls.</p><p class="note">Rows represent completed sales. The listing ID identifies each sale, and multiple sales can share a street address. Historical prices describe past transactions and exclude financing and other costs.</p></section>
+<section class="panel prose" aria-labelledby="insights-title">
+<h2 id="insights-title">Insights</h2>
+<h3>P1. How extreme sale prices affect the analysis</h3>
+<p>Q2 shows how a single reported sale can change the story about a city. Athens, Georgia, has the widest percentage gap between its mean and median. With all 2,814 sales included, its mean is $491,376.90 and its median is $370,000, a gap of 32.80%. Removing only the $81,510,000 sale drops the mean to $462,575.39 and narrows the gap to 25.02%. The median stays at $370,000 because it depends on the middle of the ordered prices. The mean uses every dollar in the total, so even one exceptionally large price can pull it upward.</p>
+<p>Q3 tests what happens to city rankings when we apply the full $10,000–$5,000,000 inclusive price rule. Athens falls from ninth to eleventh as its mean drops to $455,638.72. Madison moves up with the same mean because Athens moves below it. State College also gains a place, and its mean rises from $473,504.15 to $474,550.16 after the filter. That increase shows that removing very low prices can raise an average. Davis remains first, and three of the eighteen cities change rank. For a buyer looking for a typical past sale, I would report the median alongside the number of sales. For a mean-based comparison, I would report the price rule and show how the ranking changes when it is applied.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Extreme sale prices comparison"><table class="insights-table">
+<caption>Q2 single-sale test and Q3 city rankings</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">All prices</th><th scope="col">Without Athens’s highest sale</th><th scope="col">$10,000–$5,000,000</th></tr></thead>
+<tbody>
+<tr><th scope="row">Athens mean</th><td>$491,376.90</td><td>$462,575.39</td><td>$455,638.72</td></tr>
+<tr><th scope="row">Athens median</th><td>$370,000</td><td>$370,000</td><td>$370,000</td></tr>
+<tr><th scope="row">Athens mean–median gap</th><td>32.80%</td><td>25.02%</td><td>23.15%</td></tr>
+<tr><th scope="row">Athens rank by mean</th><td>9th</td><td>—</td><td>11th</td></tr>
+<tr><th scope="row">Madison rank by mean</th><td>10th</td><td>—</td><td>9th</td></tr>
+<tr><th scope="row">State College rank by mean</th><td>11th</td><td>—</td><td>10th</td></tr>
+</tbody></table></div>
+<h3>P2. Reflection on building and validating the explorer</h3>
+<p>I directed the agent in several rounds and reviewed the results as the website took shape. Clarifying the calculation rules was part of that work. The price comparison, for example, needed to distinguish the full dataset from the subset within the valid price range. The days-on-market analysis needed to stop at the contract date. Reviewing the answers helped me check that the website followed the rules I had specified. I also used SQLite to validate the results independently, which gave me a way to check the calculations outside the browser.</p>
+<p>I resolved a GitHub Pages deployment issue during the project. That added a check I would rarely face in a notebook. I had to consider which files the deployment packaged and whether the published page could load the data it needed. The website makes the final analysis accessible to readers who can explore it directly in a browser.</p>
+<p>In Jupyter, I could use pandas cells or SQL queries to examine intermediate tables, count the rows after each filter, and rerun one calculation at a time. The agent workflow let me work in rounds on the analysis and the website together. I still needed to give precise instructions, verify the outputs, and check the published result. I’ll confirm my personal preference after weighing how much I value inspecting intermediate calculations against how much I value sharing an interactive site.</p>
+</section>
+<section class="panel prose" aria-labelledby="methods-title">
+<h2 id="methods-title">Data and Methods</h2>
+<p id="countNote" class="note">Figures will be calculated directly from the course CSV.</p>
+<ul>
+<li><strong>Explorer.</strong> It starts with recorded prices from $10,000 through $5,000,000. User-entered price and distance bounds include both endpoints. Campus area uses the recorded nearest university. Sale year comes from the closing date. The median is the midpoint of the two central prices for an even number of sales. Budget share divides the count at or below budget by the count after filters. The city comparison applies the shared filters listed above it.</li>
+<li><strong>Map.</strong> City points are the separate medians of reported latitudes and longitudes for that city and state across all recorded sales with coordinates. Distance is straight-line mileage to a campus landmark.</li>
+<li><strong>Missing values.</strong> An explicit year, bedroom, or distance filter excludes rows missing that value. Garage uses the reported flag, with 1 for Yes, 0 for No, and a missing or unrecognized flag for Unknown. A missing list or contract date is excluded where days on market is needed. Same-day contracts count as zero days.</li>
+<li><strong>Q1–Q6.</strong> These questions use fixed datasets independent of explorer filters. Q1 uses valid-price city medians. Q2 uses all recorded prices and expresses the gap as (mean − median) ÷ median. Q3 ranks cities by unrounded mean before and after the valid-price rule. Q4 compares valid-price campus medians for closings in 2024 and 2025. Q5 takes the median of contract date minus listing date. Q6 divides qualifying annual tax totals by the sale-price totals for the same rows, using positive taxes below 10% of sale price. Q4–Q6 group by recorded campus and use valid-price sales.</li>
+<li><strong>Q7–Q10.</strong> These questions use their own controls. Q7 takes the city median for an exact bedroom count. Q8 compares median days on market in an eligible price range. Q9 counts closings by month for a city and year at all recorded prices. Q10 groups eligible sales by straight-line distance for a campus, budget, and minimum bedroom count.</li>
+<li><strong>Sale records.</strong> Each row represents a completed sale identified by its listing ID. Sales sharing a street address are kept. The prices are historical and exclude financing and other transaction costs.</li>
+</ul>
+<p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. <a href="docs/data_description_sheet.md">Data description sheet</a>.</p>
+</section>
 <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. <a href="docs/data_description_sheet.md">Data description</a>.</footer>
 </main>
 <script>
@@ -182,21 +322,759 @@ function parseCSV(text){
  if(field||row.length){row.push(field);rows.push(row)}return rows;
 }
 function median(a){const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
-function render(){
- const budget=Number(el('budget').value), state=el('state').value;
- el('budgetLabel').textContent=currency(budget);
- const groups = groupPrices(records.filter(record => !state || record.state === state));
- const values=Array.from(groups,([city,prices])=>{prices.sort((a,b)=>a-b);const count=prices.filter(p=>p<=budget).length;return {city,count,total:prices.length,share:count/prices.length,median:median(prices)}});
- const byShare=(a,b)=>b.share-a.share||a.median-b.median||a.city.localeCompare(b.city);
- values.sort(el('sort').value==='median'?(a,b)=>a.median-b.median:el('sort').value==='count'?(a,b)=>b.count-a.count:byShare);
- const total=values.reduce((s,r)=>s+r.total,0), matches=values.reduce((s,r)=>s+r.count,0);
- el('matches').textContent=integer(matches);el('share').textContent=total?pct(matches/total):'—';
- const best=[...values].sort(byShare)[0];el('best').textContent=best&&best.count?best.city:'No matching city';
- el('status').textContent=values.length+' cities · '+integer(total)+' eligible sales';
- const body=el('results');body.replaceChildren();
- for(const r of values){const tr=document.createElement('tr');for(const [v,n] of [[r.city,false],[currency(r.median),true],[integer(r.count),true],[integer(r.total),true]]){const td=document.createElement('td');td.textContent=v;if(n)td.className='num';tr.append(td)}
- const td=document.createElement('td'),track=document.createElement('div'),bar=document.createElement('div'),label=document.createElement('div');track.className='bar-track';bar.className='bar';bar.style.width=(r.share*100)+'%';track.append(bar);label.className='percent';label.textContent=pct(r.share);td.append(track,label);tr.append(td);body.append(tr)}
+const explorerDefaults = {
+ budget: '300000', state: '', city: '', campus: '', year: '', bedrooms: '', garage: '',
+ 'price-min': '10000', 'price-max': '5000000', 'distance-min': '', 'distance-max': '',
+ 'compare-a': '', 'compare-b': '', sort: 'share', direction: 'desc'
+};
+const cityName = sale => sale.city + ', ' + sale.state;
+const saleYear = sale => sale.saleDate.slice(0, 4);
+const middle = values => values.length ? median(values.sort((a, b) => a - b)) : null;
+const sortButtons = [...document.querySelectorAll('#explorer-results [data-sort]')];
+
+function setupTheme() {
+ const button = el('theme-toggle');
+ const system = matchMedia('(prefers-color-scheme: dark)');
+ let preference;
+ try { preference = localStorage.getItem('home-explorer-theme'); } catch {}
+ function apply() {
+  const dark = preference ? preference === 'dark' : system.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  button.textContent = dark ? 'Light mode' : 'Dark mode';
+ }
+ button.addEventListener('click', () => {
+  preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('home-explorer-theme', preference); } catch {}
+  apply();
+ });
+ system.addEventListener('change', apply);
+ apply();
 }
+setupTheme();
+
+function setupExplorer(allSales) {
+ const distinct = values => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+ const cities = distinct(records.map(cityName));
+ const options = {
+  state: distinct(records.map(sale => sale.state)),
+  city: cities,
+  campus: distinct(records.map(sale => sale.campus).filter(Boolean)),
+  year: distinct(records.map(saleYear).filter(Boolean)).reverse(),
+  bedrooms: distinct(records.map(sale => sale.explorerBeds === null ? '' : String(sale.explorerBeds)).filter(Boolean)),
+  'compare-a': cities,
+  'compare-b': cities
+ };
+ for (const [id, choices] of Object.entries(options)) {
+  el(id).append(...choices.map(value => new Option(value, value)));
+ }
+ explorerDefaults['compare-a'] = cities[0];
+ explorerDefaults['compare-b'] = cities[1] ?? cities[0];
+ const distances = records.map(sale => sale.explorerDistance).filter(value => value !== null);
+ explorerDefaults['distance-min'] = String(Math.min(...distances));
+ explorerDefaults['distance-max'] = String(Math.max(...distances));
+ for (const edge of ['min', 'max']) {
+  for (const suffix of ['', '-slider']) {
+   const control = el('distance-' + edge + suffix);
+   control.min = explorerDefaults['distance-min'];
+   control.max = explorerDefaults['distance-max'];
+   control.step = '0.1';
+  }
+ }
+
+ const pairs = [['price-min', 'price-max'], ['distance-min', 'distance-max']];
+ const controlIds = Object.keys(explorerDefaults).filter(id => el(id));
+ let sort, direction;
+ const map = setupCityMap(allSales, city => {
+  el('city').value = city;
+  el('state').value = '';
+  el('campus').value = '';
+  update();
+ });
+
+ function setPair(minId, maxId, changed) {
+  const low = el(minId), high = el(maxId);
+  for (const input of [low, high]) {
+   const value = input.valueAsNumber;
+   input.value = Number.isFinite(value)
+    ? Math.max(Number(input.min), Math.min(Number(input.max),
+     Math.round(value / Number(input.step)) * Number(input.step))).toFixed(input.step === '1' ? 0 : 1)
+    : explorerDefaults[input.id];
+  }
+  if (low.valueAsNumber > high.valueAsNumber) {
+   if (changed === maxId) high.value = low.value;
+   else low.value = high.value;
+  }
+  if (minId === 'distance-min') {
+   el(minId + '-slider').value = low.value;
+   el(maxId + '-slider').value = high.value;
+  }
+ }
+
+ function restore(params) {
+  for (const id of controlIds) {
+   const control = el(id);
+   control.value = params.get(id) ?? explorerDefaults[id];
+   if (control.value === '' && (control.type === 'number' || control.selectedIndex === -1)) {
+    control.value = explorerDefaults[id];
+   }
+  }
+  if (!Number.isFinite(Number(params.get('budget'))) || !params.get('budget')) {
+   el('budget').value = explorerDefaults.budget;
+  }
+  for (const pair of pairs) setPair(...pair);
+  sort = sortButtons.some(button => button.dataset.sort === params.get('sort')) ? params.get('sort') : explorerDefaults.sort;
+  direction = params.get('direction') === 'asc' ? 'asc' : explorerDefaults.direction;
+ }
+
+ function update() {
+  const state = Object.fromEntries(controlIds.map(id => [id, el(id).value]));
+  const url = new URL(location.href);
+  for (const [id, value] of Object.entries({...state, sort, direction})) {
+   if (value === explorerDefaults[id]) url.searchParams.delete(id);
+   else url.searchParams.set(id, value);
+  }
+  if (url.href !== location.href) history.replaceState(null, '', url);
+
+  const budget = Number(state.budget);
+  const priceMin = Number(state['price-min']), priceMax = Number(state['price-max']);
+  const distanceMin = Number(state['distance-min']), distanceMax = Number(state['distance-max']);
+  const limitDistance = state['distance-min'] !== explorerDefaults['distance-min'] ||
+   state['distance-max'] !== explorerDefaults['distance-max'];
+  const shared = records.filter(sale =>
+   (!state.state || sale.state === state.state) &&
+   (!state.campus || sale.campus === state.campus) &&
+   (!state.year || saleYear(sale) === state.year) &&
+   (!state.bedrooms || String(sale.explorerBeds) === state.bedrooms) &&
+   (!state.garage || sale.garage === state.garage) &&
+   sale.price >= priceMin && sale.price <= priceMax &&
+   (!limitDistance || (sale.explorerDistance !== null && sale.explorerDistance >= distanceMin && sale.explorerDistance <= distanceMax)));
+  const groups = groupPrices(shared);
+  for (const key of ['compare-a', 'compare-b']) {
+   const prices = groups.get(state[key]) ?? [];
+   const result = el(key + '-stats');
+   result.replaceChildren();
+   for (const [label, value] of [
+    ['Median sale price', prices.length ? money(middle(prices)) : '—'],
+    ['Number of sales', integer(prices.length)]
+   ]) {
+    const term = document.createElement('dt'), detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value;
+    result.append(term, detail);
+   }
+  }
+  const filtered = state.city ? shared.filter(sale => cityName(sale) === state.city) : shared;
+  const values = [];
+  for (const [city, prices] of groups) {
+   if (state.city && city !== state.city) continue;
+   const count = prices.filter(price => price <= budget).length;
+   values.push({city, count, total: prices.length, share: count / prices.length, median: middle(prices)});
+  }
+  const byShare = (a, b) => b.share - a.share || a.median - b.median || a.city.localeCompare(b.city);
+  const best = [...values].sort(byShare)[0];
+  const matches = values.reduce((sum, row) => sum + row.count, 0);
+  const filteredMedian = middle(filtered.map(sale => sale.price));
+  el('budgetLabel').textContent = currency(budget);
+  el('filtered-sales').textContent = integer(filtered.length);
+  el('filtered-median').textContent = filteredMedian === null ? '—' : money(filteredMedian);
+  el('matches').textContent = integer(matches);
+  el('share').textContent = filtered.length ? pct(matches / filtered.length) : '—';
+  el('best').textContent = best?.count ? best.city : 'No matching city';
+  el('status').textContent = values.length
+   ? values.length + (values.length === 1 ? ' city' : ' cities') + ' · ' + integer(filtered.length) + ' filtered sales'
+   : 'No sales match these filters.';
+  el('clear-city').disabled = !state.city;
+  map.update(state.city);
+
+  const sign = direction === 'asc' ? 1 : -1;
+  values.sort((a, b) => sign * (sort === 'city' ? a.city.localeCompare(b.city) : a[sort] - b[sort]) ||
+   byShare(a, b));
+  for (const button of sortButtons) {
+   if (button.dataset.sort === sort) {
+    button.parentElement.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : 'descending');
+   } else button.parentElement.removeAttribute('aria-sort');
+  }
+  const body = el('results');
+  body.replaceChildren();
+  for (const row of values) {
+   const tr = body.insertRow();
+   for (const [index, value] of [row.city, money(row.median), integer(row.count), integer(row.total)].entries()) {
+    const cell = tr.insertCell();
+    cell.textContent = value;
+    if (index) cell.className = 'num';
+   }
+   const cell = tr.insertCell();
+   const track = document.createElement('div'), bar = document.createElement('div'), label = document.createElement('div');
+   track.className = 'bar-track';
+   track.setAttribute('aria-hidden', 'true');
+   bar.className = 'bar';
+   bar.style.width = (row.share * 100) + '%';
+   label.className = 'percent';
+   label.textContent = pct(row.share);
+   track.append(bar);
+   cell.append(track, label);
+  }
+ }
+
+ for (const id of controlIds) {
+  const input = el(id);
+  const pair = pairs.find(bounds => bounds.includes(id));
+  if (pair) {
+   input.addEventListener('input', () => {
+    if (!input.validity.valid || input.value === '') return;
+    if (el(pair[0]).valueAsNumber > el(pair[1]).valueAsNumber) return;
+    setPair(...pair, id);
+    update();
+   });
+   input.addEventListener('change', () => {
+    setPair(...pair, id);
+    update();
+   });
+  } else {
+   input.addEventListener('input', update);
+  }
+ }
+ for (const edge of ['min', 'max']) {
+  const id = 'distance-' + edge;
+  const slider = el(id + '-slider');
+  slider.addEventListener('input', () => {
+   el(id).value = slider.value;
+   setPair('distance-min', 'distance-max', id);
+   update();
+  });
+ }
+ for (const button of sortButtons) {
+  button.addEventListener('click', () => {
+   const key = button.dataset.sort;
+   direction = key === sort ? (direction === 'asc' ? 'desc' : 'asc') :
+    (key === 'city' || key === 'median' ? 'asc' : 'desc');
+   sort = key;
+   update();
+  });
+ }
+ el('clear-city').addEventListener('click', () => {
+  el('city').value = '';
+  update();
+  el('city').focus();
+ });
+ el('reset-filters').addEventListener('click', () => {
+  restore(new URLSearchParams());
+  update();
+ });
+ window.addEventListener('popstate', () => {
+  restore(new URLSearchParams(location.search));
+  update();
+ });
+ restore(new URLSearchParams(location.search));
+ update();
+}
+
+function setupCityMap(sales, selectCity) {
+ const map = el('city-map'), markers = el('map-markers'), choices = el('map-cities');
+ const canvas = map.querySelector('canvas'), context = canvas.getContext('2d');
+ // Equirectangular projection shared by the Census state boundaries and sale coordinates.
+ const project = (lat, lon) => [(lon + 128) * 15, (51 - lat) * 15.5];
+ const boundaries = new Path2D(`
+M597,248L605,248L608,248L617,248L622,248L624,248L633,248L636,248L637,253L638,258L639,263L640,267L640,272L642,281L643,281L642,282L643,283L643,285L644,285L645,286L645,287L646,288
+L645,290L646,290L647,290L646,291L645,291L646,291L645,292L644,292L644,293L644,294L644,295L643,296L643,297L643,299L644,300L644,302L644,303L644,304L644,305L643,306L644,306L643,307
+L644,308L645,309L645,310L641,310L638,310L632,310L622,310L615,310L606,310L606,311L605,312L606,312L607,313L607,314L609,315L609,316L608,317L608,318L610,319L609,319L608,320L608,321
+L607,321L605,322L603,322L600,322L601,321L602,322L603,321L604,321L603,320L602,320L601,319L601,318L601,317L601,316L601,315L600,315L599,316L599,317L598,318L598,320L598,321L597,321
+L597,320L596,320L595,320L595,319L594,320L594,317L594,312L593,306L593,296L593,292L594,283L595,280L597,265L597,263L598,254L599,250L598,249Z
+M199,283L201,283L202,283L202,282L203,281L203,280L202,279L201,278L201,279L200,278L199,278L200,277L200,275L199,274L200,273L199,273L200,273L202,271L202,270L202,268L203,268L202,267
+L202,266L202,265L203,263L203,262L204,262L205,261L206,261L207,261L207,260L208,259L207,258L205,256L204,256L203,252L202,252L201,251L200,250L200,248L201,247L200,246L201,246L201,245
+L201,243L201,242L200,241L200,240L200,238L200,237L199,237L200,236L199,236L200,235L200,234L199,234L199,233L199,232L199,231L200,231L200,230L201,230L202,230L204,230L205,231L205,232
+L206,232L208,232L209,230L209,229L209,226L209,223L209,217L220,217L232,217L249,217L254,217L263,217L276,217L284,217L284,240L284,243L284,255L284,264L284,265L284,267L284,305L281,305
+L270,305L263,305L254,305L235,299L223,295L218,293L198,287L198,286L198,285Z
+M284,155L297,155L306,155L323,155L327,155L334,155L347,155L348,155L359,155L374,155L382,155L389,155L389,170L389,176L389,181L389,184L389,201L389,203L389,217L380,217L378,217L375,217
+L364,217L355,217L345,217L343,217L327,217L317,217L309,217L296,217L284,217L284,209L284,199L284,197L284,190L284,187L284,163L284,162Z
+M693,410L694,408L695,408L696,407L698,406L700,407L701,407L701,408L699,409L699,408L697,409L695,410Z
+M645,310L645,311L646,312L646,313L646,314L647,314L654,315L668,316L680,316L687,317L687,318L687,319L687,320L689,320L689,319L690,318L690,317L689,315L689,314L690,314L690,313L691,313
+L692,313L693,313L694,314L696,314L697,314L698,314L698,315L699,315L698,316L699,317L698,318L699,318L699,319L699,321L700,326L701,328L703,332L704,336L706,339L709,345L711,347L712,348
+L712,349L711,350L711,351L711,352L711,354L711,355L712,357L714,361L715,363L715,364L716,364L716,366L717,368L718,369L718,370L719,372L720,375L719,378L719,381L719,383L719,384L718,388
+L718,390L718,391L718,392L718,393L717,392L718,392L717,391L716,392L716,393L715,394L715,395L715,396L715,397L715,398L715,399L716,398L717,395L717,397L715,400L715,401L713,402L711,404
+L710,405L710,404L712,403L713,402L713,400L712,400L710,400L709,401L708,400L707,400L706,401L705,401L704,401L703,400L702,400L703,399L703,398L703,397L702,396L702,395L702,394L701,393
+L701,392L700,392L699,391L698,391L698,390L697,390L696,389L695,389L695,390L694,388L693,386L693,384L692,382L690,380L690,379L689,379L689,380L688,380L688,379L688,378L687,377L688,377
+L689,377L689,375L689,374L689,373L688,373L687,373L688,375L687,376L686,376L686,375L685,373L683,371L683,370L682,368L680,366L680,365L679,364L680,364L681,363L682,361L683,361L683,360
+L684,359L684,358L683,358L683,359L682,359L682,358L682,357L680,356L680,357L679,357L680,358L681,358L681,359L681,360L681,361L680,361L679,361L679,362L680,362L679,363L679,362L679,361
+L678,360L678,359L677,359L678,356L677,355L677,353L678,353L678,354L678,356L678,354L679,353L679,352L679,351L679,350L680,350L680,348L680,347L680,346L679,345L680,345L679,343L680,342
+L679,341L678,340L678,339L675,338L675,339L674,339L674,338L674,337L673,337L672,336L672,335L671,334L670,334L669,333L669,332L669,331L668,331L668,330L667,330L666,329L666,328L665,327
+L663,326L661,325L660,324L659,324L658,324L656,324L655,325L655,327L654,327L653,327L652,327L650,328L647,330L646,330L647,329L646,329L645,330L643,330L644,331L645,331L646,331L648,330
+L649,329L650,329L648,330L647,331L645,332L644,332L644,331L643,331L642,330L641,330L640,331L639,330L639,328L639,327L639,329L640,330L640,328L640,327L639,326L638,326L637,326L636,325
+L635,324L633,323L631,322L629,321L626,320L624,320L621,319L619,319L616,320L613,320L611,321L611,320L607,321L608,321L608,320L609,319L610,319L608,318L608,317L609,316L609,315L607,314
+L607,313L606,312L605,312L606,311L606,310L615,310L622,310L632,310L638,310L641,310Z
+M636,248L638,248L645,248L655,248L666,248L673,248L673,249L672,250L670,251L670,252L670,253L672,254L674,256L675,256L676,256L677,256L677,257L677,258L678,258L678,259L679,260L679,261
+L680,261L680,262L681,263L682,264L683,265L685,266L686,267L687,268L687,269L688,270L689,270L690,271L691,272L691,273L691,274L692,275L693,276L694,276L693,276L694,277L695,278L696,278
+L697,278L698,279L697,280L698,281L699,281L699,283L699,284L699,285L699,286L701,286L702,287L702,288L703,289L703,290L703,291L703,292L703,293L704,293L705,293L706,294L707,294L707,295
+L706,295L705,296L706,296L705,297L704,296L704,297L704,298L703,299L702,299L703,299L703,300L703,301L701,302L702,302L701,304L701,305L701,306L701,307L700,307L699,308L699,309L699,310
+L698,310L698,311L699,310L699,311L698,314L698,315L698,314L697,314L696,314L694,314L693,313L692,313L691,313L690,313L690,314L689,314L689,315L690,317L690,318L689,319L689,320L687,320
+L687,319L687,318L687,317L680,316L668,316L654,315L647,314L646,314L646,313L646,312L645,311L645,310L645,309L644,308L643,307L644,306L643,306L644,305L644,304L644,303L644,302L644,300
+L643,299L643,297L643,296L644,295L644,294L644,293L644,292L645,292L646,291L645,291L646,291L647,290L646,290L645,290L646,288L645,287L645,286L644,285L643,285L643,283L642,282L643,281
+L642,281L640,272L640,267L639,263L638,258L637,253Z
+M607,144L608,145L609,144L609,145L610,145L612,145L613,145L616,144L618,143L622,143L633,143L643,143L648,143L648,144L648,147L648,166L648,172L648,177L648,181L648,184L647,185L647,186
+L648,187L647,187L647,188L648,188L648,189L647,189L646,189L645,189L643,190L643,191L642,191L641,190L640,190L639,190L638,191L638,192L639,193L638,194L636,195L635,197L634,197L633,197
+L632,198L631,199L631,200L631,201L629,202L629,201L627,201L626,201L626,199L625,198L624,198L624,199L625,199L624,199L624,200L623,200L624,200L623,201L622,201L622,202L622,203L621,203
+L621,204L620,204L620,203L619,203L618,202L617,202L616,202L615,203L614,203L614,204L614,205L613,205L613,204L612,204L610,203L609,202L608,202L607,203L606,202L606,203L606,204L605,204
+L605,203L603,203L602,203L601,203L601,204L601,205L600,205L599,205L599,204L599,203L600,203L599,203L600,202L600,201L599,201L600,200L601,200L600,200L601,199L600,198L601,198L601,197
+L602,197L603,196L604,195L604,194L605,194L605,193L606,192L606,191L607,191L608,190L608,189L607,188L607,187L606,186L606,185L606,184L605,183L606,183L606,182L606,181L607,181L607,176
+L607,171L607,167L607,163L607,147Z
+M389,170L403,170L409,170L423,170L438,170L446,170L461,170L475,170L483,170L490,170L491,171L492,171L492,172L493,172L494,173L495,172L496,172L496,173L497,173L497,174L496,174L497,174
+L497,175L496,175L496,174L495,175L495,176L494,176L494,177L493,177L493,178L494,178L494,179L495,179L496,180L497,180L496,181L497,182L498,182L497,183L498,183L499,183L500,183L500,184
+L501,184L501,190L501,192L501,201L501,202L501,212L501,213L501,217L487,217L477,217L468,217L456,217L445,217L431,217L425,217L417,217L409,217L398,217L389,217L389,203L389,201L389,184
+L389,181L389,176Z
+M859,123L858,122L858,121L856,119L855,118L856,117L855,117L856,115L855,115L855,111L855,110L855,98L854,88L855,88L856,88L856,89L857,89L858,88L858,87L858,86L859,86L859,87
+L860,87L861,87L859,85L860,84L861,83L862,83L863,82L864,82L864,81L865,80L866,79L866,78L865,78L865,77L866,77L865,77L866,76L866,75L866,73L867,73L867,72L868,72
+L869,71L870,67L882,55L884,55L884,56L884,58L886,59L888,59L889,58L891,58L893,57L894,58L894,57L895,56L896,57L898,57L900,58L902,60L903,61L903,68L903,77L903,78
+L904,79L903,79L904,80L903,81L903,82L904,83L904,82L905,83L906,84L908,84L909,84L909,85L908,85L907,85L908,86L909,87L908,88L908,89L909,90L909,91L910,91L911,91
+L911,90L912,90L913,91L914,92L913,92L914,93L914,94L915,94L915,96L915,97L914,97L912,98L911,99L910,99L911,99L910,98L909,98L910,99L909,99L908,99L908,100L907,100
+L906,100L907,101L906,102L905,101L905,100L904,100L904,101L903,100L903,101L902,102L901,102L900,103L900,102L899,103L898,103L898,102L898,103L897,103L897,104L897,105L895,105L894,105
+L893,103L895,102L894,102L893,102L894,102L893,102L893,103L893,102L892,103L891,104L892,104L892,105L891,106L891,107L891,108L890,108L890,107L889,106L889,105L890,104L889,104L889,103
+L888,104L888,102L888,101L887,102L886,101L886,102L885,102L886,103L886,104L885,104L884,105L884,106L884,107L885,107L884,108L884,109L882,109L882,110L881,110L881,111L880,111L880,110
+L881,110L880,109L880,110L879,110L880,109L879,109L879,110L878,110L877,111L877,110L877,111L876,111L875,111L875,112L874,111L874,112L872,113L872,112L871,112L870,112L870,113L869,113
+L869,114L867,114L867,115L867,116L866,115L865,116L864,116L865,117L864,118L863,119L862,119L861,120L861,121L861,122L860,123Z
+M858,150L859,148L861,148L862,148L862,149L863,149L863,148L863,150L861,150L859,150Z
+M821,128L833,128L844,129L851,129L851,128L852,128L852,127L853,127L854,127L855,126L856,126L857,126L858,126L858,127L858,129L860,129L861,129L860,130L859,131L857,131L858,132L857,132
+L856,132L856,133L856,132L855,133L856,134L855,134L855,135L856,135L857,135L859,136L859,137L860,138L860,139L859,139L859,140L861,140L862,141L862,142L863,143L864,143L866,144L867,143
+L868,143L870,143L870,142L870,141L869,141L869,140L869,139L868,139L867,139L866,138L867,138L868,138L870,139L870,141L871,142L871,144L870,146L870,147L870,146L870,145L869,145L866,145
+L865,145L864,146L863,146L861,147L859,147L858,148L857,148L856,149L856,148L858,148L859,147L860,147L860,146L860,144L861,144L859,144L859,145L858,145L856,145L856,146L856,147L854,147
+L853,147L853,145L852,145L852,144L851,143L850,143L850,142L850,141L849,141L849,139L843,139L832,139L831,139L829,139L828,139L828,140L828,139L825,139L819,139L818,139L817,138L819,133Z
+M462,31L466,31L480,31L493,31L493,25L494,26L496,25L497,26L498,26L498,29L499,29L500,33L499,34L500,34L500,35L502,36L503,36L504,36L506,36L507,36L510,37L512,37
+L513,38L515,38L516,38L517,38L518,38L518,37L520,37L522,37L525,37L529,38L530,38L531,39L530,39L529,39L530,40L532,40L533,40L533,41L534,43L536,43L535,42L536,41
+L537,41L539,41L540,42L541,43L542,43L544,43L545,44L544,45L545,45L547,45L546,46L548,45L548,46L549,45L551,45L554,44L555,44L555,43L557,43L557,44L558,44L559,45
+L561,45L562,45L563,45L564,45L565,45L568,45L570,45L570,46L572,47L573,46L574,46L576,46L576,47L578,46L576,47L575,47L573,48L571,49L570,49L568,50L565,50L564,51
+L562,51L559,52L557,53L553,56L552,57L549,59L548,60L546,61L545,62L544,62L543,63L542,63L539,65L539,66L540,67L539,66L538,66L537,67L536,67L536,76L535,76L535,77
+L533,77L533,78L532,78L530,79L529,79L528,81L527,82L527,83L527,84L528,84L529,85L530,86L530,87L529,87L530,88L529,88L529,90L528,90L529,91L528,92L529,93L528,93
+L529,94L528,95L529,96L528,97L529,97L531,99L532,100L535,100L536,101L537,102L539,102L540,103L541,103L541,104L542,104L542,105L543,106L544,107L546,108L548,108L549,109L551,111
+L551,112L551,114L552,115L551,116L552,116L541,116L529,116L522,116L510,116L501,116L484,116L473,116L473,100L473,99L473,95L473,88L473,87L471,87L470,87L469,86L469,85L467,84
+L467,83L469,82L470,82L471,81L471,80L472,78L471,77L472,77L471,74L471,72L470,72L469,71L469,70L469,68L468,68L468,67L468,66L468,65L469,63L468,63L468,62L468,60
+L467,59L467,57L467,55L467,53L467,52L467,51L466,50L465,50L465,49L465,48L464,47L464,46L463,44L463,43L463,42L463,41L463,40L463,39L463,38L463,37L464,36L463,35
+L462,33L461,32Z
+M787,176L787,175L788,175L788,174L789,174L790,173L792,173L793,172L793,171L794,171L794,170L796,169L797,169L798,169L799,168L798,167L797,167L797,166L796,165L795,164L794,164L794,163
+L794,162L793,162L792,162L792,160L792,158L793,159L794,157L793,155L794,155L795,154L795,153L796,153L797,152L798,151L799,150L800,149L804,152L811,155L812,155L810,158L810,159L810,160
+L809,160L807,161L807,162L806,162L806,163L807,164L808,163L809,164L810,164L810,165L810,166L810,169L809,172L809,174L806,177L806,178L805,178L805,179L804,180L802,181L800,183L799,184
+L798,186L797,187L796,187L795,187L796,186L797,184L796,183L795,183L794,183L793,183L792,183L792,182L791,182L791,181L791,182L790,181L789,180L788,179L787,179L787,177Z
+M695,223L699,224L702,224L707,224L709,224L716,224L718,224L727,224L742,224L746,224L761,224L766,224L768,224L774,224L782,224L782,225L783,228L784,230L785,232L787,236L786,234L785,233
+L784,232L784,230L783,228L782,228L783,227L782,226L781,225L780,225L780,224L779,225L780,225L781,226L781,227L782,229L782,230L783,231L782,231L782,230L781,229L781,230L780,230L778,228
+L777,228L778,229L779,229L779,230L777,231L776,230L777,230L777,231L775,230L774,230L773,230L774,231L776,231L775,231L774,231L773,232L772,232L771,232L770,232L769,230L769,229L770,228
+L769,229L769,230L769,231L770,232L769,233L770,234L772,233L774,233L775,233L776,233L777,233L779,233L780,233L780,234L779,235L779,236L779,238L780,238L780,236L780,234L781,234L781,233
+L782,233L783,233L784,234L784,235L784,236L784,237L784,238L783,239L782,239L781,240L780,240L780,241L779,242L778,243L776,243L775,243L774,242L773,242L772,242L771,240L773,240L773,239
+L772,240L771,240L770,240L771,241L771,242L769,241L769,242L768,241L766,241L765,240L765,241L767,241L770,243L772,243L773,243L773,244L773,245L772,245L772,246L771,246L771,247L768,249
+L765,247L765,248L767,249L769,249L770,248L771,248L773,248L773,247L774,248L775,248L775,247L776,248L776,249L775,250L774,250L774,251L773,251L772,252L772,253L771,253L771,252L771,251
+L771,252L770,253L772,253L773,252L775,250L776,249L779,247L778,248L777,249L775,250L774,251L773,252L772,254L772,253L770,253L768,253L765,253L763,254L762,254L760,255L758,256L757,257
+L755,259L754,259L753,261L752,262L751,264L751,265L751,266L750,266L750,265L749,265L747,265L746,265L744,265L742,266L737,261L731,257L730,255L725,251L722,251L718,251L708,251L708,249
+L706,246L704,247L704,246L701,246L696,245L686,245L684,245L683,245L682,246L680,246L679,247L678,247L673,248L666,248L655,248L656,245L657,244L659,244L660,243L659,243L660,242L661,241
+L662,240L663,240L663,239L668,239L669,238L670,238L671,237L672,237L673,236L674,236L675,236L676,234L677,233L678,234L679,232L681,231L681,232L681,233L682,233L683,232L684,231L685,231
+L686,230L687,230L688,230L688,231L689,231L690,230L691,228L692,227L693,227L694,227L694,226L694,225L695,225L694,224Z
+M359,31L369,31L387,31L398,31L403,31L413,31L422,31L429,31L437,31L451,31L462,31L461,32L462,33L463,35L464,36L463,37L463,38L463,39L463,40L463,41L463,42L463,43
+L463,44L464,46L464,47L465,48L465,49L465,50L466,50L467,51L467,52L467,53L467,55L467,57L467,59L468,60L468,62L468,63L469,63L468,65L468,66L468,67L468,68L469,68
+L469,70L469,71L470,72L471,72L471,74L472,77L471,77L472,78L460,79L450,78L444,78L430,78L420,78L410,78L397,78L390,78L374,78L365,78L359,78L359,41L359,40Z
+M375,217L378,217L380,217L389,217L398,217L409,217L417,217L425,217L431,217L445,217L456,217L468,217L477,217L487,217L501,217L501,225L501,226L501,229L502,231L502,236L503,237L504,242
+L503,246L503,250L503,253L503,255L503,261L503,269L502,269L501,268L500,269L500,268L499,268L498,267L498,268L497,267L496,266L495,266L494,266L493,264L492,264L491,265L490,266L488,265
+L487,265L486,265L485,265L484,265L484,266L483,266L481,265L481,266L479,266L478,266L479,266L478,266L477,267L476,267L475,268L474,268L474,267L472,267L472,266L471,266L471,265L470,265
+L469,266L468,266L468,265L467,266L466,264L465,264L465,265L464,266L464,267L463,268L462,266L462,265L461,265L461,266L460,265L459,266L458,266L458,265L457,265L456,265L456,264L455,264
+L454,264L452,266L451,265L450,265L451,264L450,264L451,264L450,263L450,264L449,263L448,262L449,262L448,261L447,262L446,261L445,261L444,262L443,263L441,261L440,261L439,261L438,261
+L437,261L436,261L435,260L434,260L433,260L432,260L432,258L431,258L431,257L430,257L429,256L429,258L428,258L427,257L426,257L426,258L424,257L423,256L421,255L420,255L420,225L413,225
+L404,225L396,225L386,225L375,225L375,223Z
+M712,140L715,139L717,138L718,138L718,137L719,137L721,136L724,135L724,139L724,140L737,140L741,139L750,140L763,140L769,139L775,140L784,140L790,140L791,140L791,142L792,142L793,142
+L794,143L793,143L794,143L794,145L794,146L795,147L795,148L796,147L797,148L798,148L799,148L799,149L800,149L799,150L798,151L797,152L796,153L795,153L795,154L794,155L793,155L794,157
+L793,159L792,158L792,160L792,162L793,162L794,162L794,163L794,164L795,164L796,165L797,166L797,167L798,167L799,168L798,169L797,169L796,169L794,170L794,171L793,171L793,172L792,173
+L790,173L789,174L788,173L786,173L785,173L784,174L783,175L771,175L765,175L757,175L744,175L728,175L719,175L712,175L712,161Z
+M359,93L359,81L359,78L365,78L374,78L390,78L397,78L410,78L420,78L430,78L444,78L450,78L460,79L472,78L471,80L471,81L470,82L469,82L467,83L467,84L469,85L469,86
+L470,87L471,87L473,87L473,88L473,95L473,99L473,100L473,116L471,116L471,117L472,118L472,119L471,119L472,120L472,121L473,121L473,122L473,123L472,123L473,124L472,124L472,125
+L472,126L471,127L471,128L471,129L472,130L473,131L473,132L472,132L471,132L470,131L469,130L470,129L469,129L468,129L466,128L465,128L463,128L463,127L462,127L462,126L460,126L459,126
+L458,126L457,126L456,126L455,126L453,126L452,126L451,127L451,128L450,128L448,127L446,126L443,125L443,124L436,124L426,124L418,124L407,124L396,124L392,124L383,124L375,124L359,124
+L359,119L359,95Z
+M375,225L386,225L396,225L404,225L413,225L420,225L420,255L421,255L423,256L424,257L426,258L426,257L427,257L428,258L429,258L429,256L430,257L431,257L431,258L432,258L432,260L433,260
+L434,260L435,260L436,261L437,261L438,261L439,261L440,261L441,261L443,263L444,262L445,261L446,261L447,262L448,261L449,262L448,262L449,263L450,264L450,263L451,264L450,264L451,264
+L450,265L451,265L452,266L454,264L455,264L456,264L456,265L457,265L458,265L458,266L459,266L460,265L461,266L461,265L462,265L462,266L463,268L464,267L464,266L465,265L465,264L466,264
+L467,266L468,265L468,266L469,266L470,265L471,265L471,266L472,266L472,267L474,267L474,268L475,268L476,267L477,267L478,266L479,266L478,266L479,266L481,266L481,265L483,266L484,266
+L484,265L485,265L486,265L487,265L488,265L490,266L491,265L492,264L493,264L494,266L495,266L496,266L497,267L498,268L498,267L499,268L500,268L500,269L501,268L502,269L503,269L503,270
+L504,270L505,271L505,270L507,270L508,270L509,270L509,271L509,279L509,295L510,295L510,296L511,296L512,297L513,298L513,299L513,300L512,301L513,301L513,302L514,302L514,303L514,304
+L515,304L515,305L515,306L516,306L516,307L517,307L517,308L517,309L517,310L516,310L517,311L516,312L517,313L516,313L516,314L516,315L515,315L515,316L514,317L515,319L514,319L514,320
+L514,321L514,322L515,323L514,324L514,325L513,326L513,327L512,328L511,328L511,329L512,329L512,330L510,330L508,331L501,334L500,335L499,335L498,335L499,334L500,334L501,334L501,333
+L502,333L503,333L502,332L499,333L498,333L499,331L500,330L500,329L499,329L498,329L497,330L496,331L496,330L495,331L495,332L495,333L496,333L496,334L497,334L497,335L497,336L496,337
+L496,336L495,337L493,338L493,339L493,340L494,339L495,338L497,337L498,336L499,336L498,337L495,339L493,340L491,341L489,343L488,343L485,345L483,346L480,347L477,349L475,350L474,351
+L473,352L471,353L469,354L467,356L465,358L464,359L464,360L462,363L461,365L460,367L459,370L459,371L459,372L460,375L461,378L461,380L462,383L463,386L462,386L462,384L461,381L461,379
+L459,379L460,379L460,377L460,376L459,375L459,374L459,372L459,370L460,367L460,364L461,362L462,361L463,360L463,359L464,358L465,357L466,355L468,354L469,354L471,352L472,351L473,351
+L474,350L473,350L472,351L471,351L471,352L470,352L469,351L469,350L468,350L468,351L468,352L468,353L467,354L466,355L465,354L464,354L463,354L462,355L463,356L464,355L465,356L464,356
+L462,359L461,358L460,359L460,358L458,358L457,359L458,359L459,359L459,360L459,361L460,361L461,361L460,363L459,366L459,367L458,367L457,368L457,367L458,367L458,366L457,366L457,367
+L455,368L456,368L457,368L458,368L459,368L458,369L459,370L458,372L458,375L458,378L459,379L459,380L461,383L460,384L461,384L460,385L461,386L462,386L462,387L463,387L463,388L462,388
+L461,388L460,389L459,390L458,390L458,389L457,389L456,388L455,387L454,387L453,387L452,387L452,386L450,387L450,386L449,387L449,386L448,387L447,386L447,387L446,386L445,386L445,385
+L444,385L443,384L441,384L440,384L439,383L439,382L438,382L437,382L436,381L435,381L434,381L433,381L434,380L433,379L432,379L432,378L432,377L432,376L431,376L431,375L431,374L430,374
+L430,373L429,373L429,372L428,372L428,371L429,371L428,370L429,369L428,368L428,367L427,367L428,366L428,365L428,364L427,364L427,363L427,362L426,363L426,362L425,362L424,362L423,361
+L423,360L422,360L422,359L421,359L422,358L421,357L420,357L420,355L419,355L419,354L417,354L417,353L416,353L416,352L415,350L414,349L415,349L414,349L414,348L414,347L413,347L413,346
+L412,346L412,345L412,344L411,344L411,343L410,342L410,341L410,339L409,339L408,338L409,338L408,337L407,337L407,336L406,336L405,335L404,334L403,334L402,333L401,333L401,332L401,331
+L401,332L400,332L400,331L399,331L399,329L398,329L397,329L396,329L394,329L393,329L392,329L391,329L390,328L389,329L388,329L387,328L385,327L385,328L384,329L382,329L380,330L380,329
+L380,330L380,331L379,331L379,332L378,333L378,334L378,335L377,335L377,336L376,337L377,337L377,338L376,338L375,338L375,339L374,340L373,340L373,341L372,341L371,341L370,341L369,340
+L367,339L366,338L365,339L364,338L363,337L362,337L360,336L359,336L358,335L357,334L356,333L355,333L354,333L354,332L352,331L352,329L351,328L350,328L350,327L350,326L349,325L350,324
+L350,323L349,322L349,321L348,320L347,319L347,317L346,316L345,316L345,315L344,315L343,314L342,313L341,313L339,312L337,310L336,309L335,308L334,308L334,307L333,307L332,306L331,305
+L331,304L330,304L329,304L327,303L326,302L326,301L325,300L325,299L324,299L323,298L322,298L322,297L321,297L320,297L320,296L321,296L321,294L339,294L352,295L364,295L374,294L374,278
+L374,275L374,273L374,267L374,264L374,244L374,238L374,228L374,225Z
+M359,93L359,95L359,119L359,124L359,155L348,155L347,155L334,155L327,155L323,155L306,155L297,155L284,155L277,155L269,155L266,155L259,155L254,155L254,149L254,146L254,139L254,130
+L254,128L254,114L254,113L254,107L254,103L254,101L254,99L254,95L254,93L258,93L259,93L264,93L265,93L267,93L268,93L273,93L283,93L284,93L296,93L313,93L314,93L321,93
+L331,93L332,93L339,93L353,93Z
+M818,139L819,139L825,139L828,139L828,140L828,139L829,139L831,139L832,139L843,139L843,141L843,144L843,146L843,149L842,149L843,150L842,150L841,150L840,150L839,150L838,150L837,150
+L834,151L833,151L832,151L831,151L830,151L829,151L827,151L826,150L826,151L825,152L824,152L823,153L822,152L821,153L819,153L820,154L819,154L818,154L816,155L815,155L814,153L818,152
+L817,150L817,148L817,144Z
+M484,161L493,162L501,162L509,162L516,162L520,162L530,161L539,161L544,161L545,161L545,162L546,162L546,163L547,163L547,164L548,165L549,165L548,165L547,167L547,168L548,170L548,171
+L549,172L548,173L549,173L550,174L549,175L551,176L552,176L552,177L553,178L554,179L555,179L558,181L559,182L559,184L560,185L559,185L560,186L560,187L561,188L562,188L563,187L564,187
+L565,187L566,187L568,188L568,189L568,190L567,190L567,192L566,193L566,195L565,196L564,196L564,197L565,198L566,199L567,200L568,201L569,201L570,202L571,202L570,203L571,203L572,203
+L573,203L573,204L574,204L575,205L576,205L576,206L577,206L577,207L578,208L577,208L577,209L579,211L578,212L577,213L578,213L578,214L579,215L579,216L581,217L580,216L581,216L582,217
+L583,217L584,218L583,219L582,219L582,220L583,220L583,221L582,221L583,222L582,223L582,224L581,224L580,223L579,223L579,225L578,225L578,224L577,224L576,224L577,225L577,226L577,227
+L576,227L576,228L577,228L577,229L576,229L575,229L574,229L576,230L576,231L575,231L575,232L574,232L564,233L565,231L566,230L567,229L568,229L568,228L569,228L569,227L568,226L568,225
+L549,225L532,225L524,225L512,225L501,225L501,217L501,213L501,212L501,202L501,201L501,192L501,190L501,184L500,184L500,183L499,183L498,183L497,183L498,182L497,182L496,181L497,180
+L496,180L495,179L494,179L494,178L493,178L493,177L494,177L494,176L495,176L495,175L496,174L496,175L497,175L497,174L496,174L497,174L497,173L496,173L496,172L495,172L494,173L493,172
+L492,172L492,171L491,171L490,170L489,170L489,169L488,168L488,167L487,166L486,166L485,164L485,163L485,162L483,162Z
+M681,195L682,195L684,195L685,195L685,194L686,193L686,192L687,192L687,191L687,189L688,188L689,186L690,186L691,186L692,187L691,188L692,188L692,187L693,187L694,186L693,185L694,184
+L694,183L695,182L696,182L697,181L698,180L699,180L699,181L700,181L701,180L702,180L702,179L703,179L703,178L704,178L706,177L707,176L707,175L708,175L707,174L708,174L708,173L708,172
+L709,172L709,171L709,169L709,168L710,168L710,167L711,166L711,164L711,163L711,162L710,162L710,161L711,161L712,161L712,175L719,175L728,175L728,183L730,181L731,181L731,180L733,180
+L734,179L736,179L736,178L738,176L739,176L738,177L739,177L740,178L741,178L743,178L744,177L743,177L744,177L743,176L744,177L745,176L746,176L747,175L749,175L749,176L750,177L751,176
+L752,177L753,177L752,177L752,178L753,179L754,179L754,180L754,181L754,182L753,184L748,181L745,179L745,180L745,181L744,182L743,183L744,183L743,184L741,186L742,186L741,187L741,186
+L740,187L739,187L738,188L737,190L735,188L735,189L734,190L734,191L733,191L733,192L732,194L730,195L728,194L727,193L725,192L725,194L725,195L724,196L723,197L723,198L721,199L721,200
+L720,201L720,202L719,202L717,204L716,205L716,206L716,207L717,207L716,208L715,208L715,209L716,209L713,210L712,210L711,210L708,211L707,210L707,211L707,212L706,212L705,212L703,213
+L702,213L700,212L699,212L699,213L697,213L697,214L695,214L694,213L693,213L692,213L692,212L691,211L691,210L690,210L691,209L690,209L688,208L687,207L686,207L685,205L684,205L684,204
+L684,203L683,203L682,203L683,202L682,202L682,200L681,200L680,199L681,199L681,198L681,197L681,196Z
+M549,165L549,164L549,163L549,162L550,161L551,161L552,161L553,160L553,159L554,159L554,158L554,157L555,156L556,156L556,155L556,154L555,153L554,152L553,151L554,150L554,149L555,148
+L556,148L557,148L559,148L560,148L561,147L562,147L563,147L564,146L565,146L565,145L565,144L565,143L566,143L567,142L568,141L568,140L568,139L568,138L567,137L564,136L564,135L564,134
+L563,134L562,133L560,132L563,132L575,132L578,132L588,132L590,132L599,132L603,132L603,134L602,135L603,136L604,138L605,138L605,139L606,141L606,142L607,143L607,144L607,147L607,163
+L607,167L607,171L607,176L607,181L606,181L606,182L606,183L605,183L606,184L606,185L606,186L607,187L607,188L608,189L608,190L607,191L606,191L606,192L605,193L605,194L604,194L604,195
+L603,196L602,197L601,197L601,198L600,198L601,199L600,200L601,200L600,200L599,201L600,201L600,202L599,203L600,203L599,203L599,204L599,205L600,205L599,205L598,206L598,207L598,208
+L599,209L599,210L596,210L595,211L594,210L593,211L593,212L592,213L593,214L594,215L593,216L592,216L591,215L589,215L588,214L586,214L585,213L585,214L584,214L583,215L582,216L582,217
+L583,217L582,217L581,216L580,216L581,217L579,216L579,215L578,214L578,213L577,213L578,212L579,211L577,209L577,208L578,208L577,207L577,206L576,206L576,205L575,205L574,204L573,204
+L573,203L572,203L571,203L570,203L571,202L570,202L569,201L568,201L567,200L566,199L565,198L564,197L564,196L565,196L566,195L566,193L567,192L567,190L568,190L568,189L568,188L566,187
+L565,187L564,187L563,187L562,188L561,188L560,187L560,186L559,185L560,185L559,184L559,182L558,181L555,179L554,179L553,178L552,177L552,176L551,176L549,175L550,174L549,173L548,173
+L549,172L548,171L548,170L547,168L547,167L548,165Z
+M284,217L296,217L309,217L317,217L327,217L343,217L345,217L355,217L364,217L375,217L375,223L375,225L374,225L374,228L374,238L374,244L374,264L374,267L374,273L374,275L374,278L374,294
+L364,295L352,295L339,294L321,294L321,296L320,296L320,297L321,297L322,297L322,298L311,298L297,298L297,305L284,305L284,267L284,265L284,264L284,255L284,243L284,240Z
+M501,225L512,225L524,225L532,225L549,225L568,225L568,226L569,227L569,228L568,228L568,229L567,229L566,230L565,231L564,233L574,232L574,233L575,234L574,234L573,235L574,235L574,236
+L573,236L572,237L571,236L571,237L571,238L572,238L571,239L571,240L570,239L569,240L570,241L569,242L569,241L567,241L567,242L568,242L569,242L568,243L568,244L569,244L569,245L568,245
+L569,246L568,246L567,246L567,248L566,247L565,248L566,249L565,250L564,251L563,250L563,251L563,252L562,252L562,251L562,252L561,252L562,253L563,253L562,254L562,253L561,253L561,254
+L562,255L561,256L561,257L560,258L560,259L560,258L559,258L558,258L559,259L558,259L557,260L556,260L557,261L558,261L557,261L556,261L556,262L557,262L556,263L555,263L556,264L555,264
+L555,263L554,264L555,265L554,266L555,267L554,267L553,267L553,268L554,268L554,269L553,269L553,268L552,268L552,269L553,269L553,270L552,270L552,271L551,272L552,272L552,271L553,272
+L552,273L553,273L554,272L553,274L554,275L554,276L554,277L553,277L552,277L553,278L553,279L541,279L532,279L524,279L519,279L509,279L509,271L509,270L508,270L507,270L505,270L505,271
+L504,270L503,270L503,269L503,261L503,255L503,253L503,250L503,246L504,242L503,237L502,236L502,231L501,229L501,226Z
+M121,262L122,262L123,263L124,263L125,263L126,263L127,263L127,264L125,264L124,264L122,264L122,263Z
+M116,263L117,263L118,263L119,263L119,264L120,264L118,265L117,265Z
+M57,140L65,140L66,139L70,140L73,139L74,139L80,139L82,139L88,139L90,139L98,140L104,140L115,140L120,140L120,159L120,169L120,175L120,181L120,183L120,186L121,187L128,191
+L134,196L137,198L142,202L149,207L153,210L159,215L176,228L189,238L193,241L200,248L200,250L201,251L202,252L203,252L204,256L205,256L207,258L208,259L207,260L207,261L206,261L205,261
+L204,262L203,262L203,263L202,265L202,266L202,267L203,268L202,268L202,270L202,271L200,273L199,273L200,273L199,274L200,275L200,277L199,278L200,278L201,279L201,278L202,279L203,280
+L203,281L202,282L202,283L201,283L199,283L177,285L163,286L163,285L162,284L161,284L161,283L161,282L161,281L161,279L160,277L160,276L157,274L156,273L156,272L155,272L154,272L153,271
+L152,270L151,270L150,269L149,268L147,267L147,268L146,268L145,268L144,267L144,266L143,264L142,263L140,263L139,263L138,263L137,263L136,263L134,262L133,262L132,261L131,259L130,259
+L129,259L128,258L127,257L125,257L124,257L123,257L122,257L120,256L119,256L118,256L115,256L113,257L113,256L112,255L111,255L110,254L111,253L110,252L111,250L110,249L110,248L110,246
+L110,245L109,245L109,246L107,245L107,244L107,242L106,241L105,241L103,239L103,238L101,238L100,237L100,236L99,235L98,234L98,233L97,232L96,232L96,231L94,229L92,229L92,228
+L91,227L91,226L91,225L91,224L90,224L91,223L92,223L93,222L93,220L92,218L91,217L90,218L88,218L87,217L86,215L85,215L84,214L84,213L84,211L83,210L83,209L82,209
+L82,208L83,207L82,205L83,205L84,204L84,205L85,206L84,206L85,207L85,208L86,208L87,209L88,209L89,210L89,209L88,209L88,208L87,207L86,206L86,205L85,205L85,204
+L85,203L84,203L84,202L84,201L85,201L86,201L85,200L84,199L83,200L82,201L83,202L82,203L83,203L83,204L82,203L83,204L82,204L80,203L79,203L78,202L77,201L76,201
+L75,201L76,200L76,199L75,198L75,197L74,197L74,196L73,195L72,194L71,194L70,193L68,190L67,190L67,189L65,188L64,187L65,186L65,185L64,183L63,182L63,180L63,179
+L63,177L63,176L62,175L62,173L61,173L61,172L59,170L59,169L58,169L57,168L55,166L55,165L54,164L54,162L55,161L57,157L58,156L58,155L58,154L58,153L58,151L59,148
+L59,147L58,145L58,144L57,144L56,143L57,142Z
+M783,175L784,174L785,173L786,173L788,173L789,174L788,174L788,175L787,175L786,176L786,177L787,177L787,178L786,178L786,179L787,180L788,181L789,182L789,183L789,185L790,186L790,187
+L792,189L793,189L794,189L794,190L794,191L794,195L789,194L785,194L784,193L783,176Z
+M473,116L484,116L501,116L510,116L522,116L529,116L541,116L552,116L551,117L552,118L552,119L553,119L554,120L553,121L553,122L552,122L552,123L553,125L553,126L554,128L556,129L558,129
+L559,130L560,131L560,132L562,133L563,134L564,134L564,135L564,136L567,137L568,138L568,139L568,140L568,141L567,142L566,143L565,143L565,144L565,145L565,146L564,146L563,147L562,147
+L561,147L560,148L559,148L557,148L556,148L555,148L554,149L554,150L553,151L554,152L555,153L556,154L556,155L556,156L555,156L554,157L554,158L554,159L553,159L553,160L552,161L551,161
+L550,161L549,162L549,163L549,164L549,165L548,165L547,164L547,163L546,163L546,162L545,162L545,161L544,161L539,161L530,161L520,162L516,162L509,162L501,162L493,162L484,161L483,160
+L482,159L483,158L482,157L483,157L482,156L483,155L482,155L482,154L482,153L482,152L481,152L481,151L482,150L481,150L481,149L481,148L480,148L480,147L479,147L479,146L478,145L479,145
+L478,144L479,144L478,143L479,143L478,142L478,141L478,140L477,140L477,139L476,139L477,139L476,139L476,138L475,137L475,136L474,135L474,134L474,133L474,132L473,132L473,131L472,130
+L471,129L471,128L471,127L472,126L472,125L472,124L473,124L472,123L473,123L473,122L473,121L472,121L472,120L471,119L472,119L472,118L471,117L471,116Z
+M583,217L582,217L582,216L583,215L584,214L585,214L585,213L586,214L588,214L589,215L591,215L592,216L593,216L594,215L593,214L592,213L593,212L593,211L594,210L595,211L596,210L599,210
+L599,209L598,208L598,207L598,206L599,205L600,205L601,205L601,204L601,203L602,203L603,203L605,203L605,204L606,204L606,203L606,202L607,203L608,202L609,202L610,203L612,204L613,204
+L613,205L614,205L614,204L614,203L615,203L616,202L617,202L618,202L619,203L620,203L620,204L621,204L621,203L622,203L622,202L622,201L623,201L624,200L623,200L624,200L624,199L625,199
+L624,199L624,198L625,198L626,199L626,201L627,201L629,201L629,202L631,201L631,200L631,199L632,198L633,197L634,197L635,197L636,195L638,194L639,193L638,192L638,191L639,190L640,190
+L641,190L642,191L643,191L643,190L645,189L646,189L647,189L648,189L648,188L647,188L647,187L648,187L647,186L647,185L648,184L649,184L650,184L651,185L652,184L652,185L653,184L654,185
+L655,186L656,187L657,188L657,189L659,190L661,189L662,190L663,191L664,191L665,192L666,191L667,191L668,191L669,191L670,192L671,192L673,192L673,191L674,191L675,190L677,190L677,191
+L677,192L678,193L679,193L680,194L681,194L681,195L681,196L681,197L681,198L681,199L680,199L681,200L682,200L682,202L683,202L682,203L683,203L684,203L684,204L684,205L685,205L686,207
+L687,207L688,208L690,209L685,213L683,213L682,214L680,215L679,215L679,216L678,217L677,217L677,218L677,219L675,219L674,219L673,220L673,221L672,221L670,222L668,222L667,222L665,223
+L660,223L656,223L652,223L647,223L645,223L641,223L638,223L633,223L629,223L625,222L622,222L622,223L621,222L613,223L608,223L602,223L602,222L599,222L600,224L599,225L592,225L585,225
+L580,225L579,225L579,223L580,223L581,224L582,224L582,223L583,222L582,221L583,221L583,220L582,220L582,219L583,219L584,218Z
+M728,175L744,175L757,175L765,175L771,175L783,175L783,176L784,193L785,194L789,194L794,195L794,196L793,197L792,199L791,201L786,202L785,202L784,202L783,202L782,203L782,202L782,201
+L783,201L782,201L782,200L783,199L781,199L781,200L781,199L782,198L781,198L781,197L782,196L781,196L781,197L781,198L780,198L780,197L780,196L779,197L780,197L779,198L778,198L777,198
+L777,197L776,196L775,194L776,194L776,193L775,193L776,192L777,192L779,192L779,193L780,193L779,192L778,192L777,191L776,190L775,190L775,191L775,190L776,188L777,189L777,187L776,188
+L775,187L775,188L774,188L775,187L775,186L776,186L777,186L778,186L777,185L778,185L777,185L777,186L776,186L777,185L776,184L777,182L777,181L778,181L778,180L780,180L779,180L780,179
+L780,177L779,178L778,178L779,179L778,179L777,181L776,180L777,179L776,179L776,180L776,181L775,180L775,181L774,182L775,182L774,183L773,183L771,182L772,183L774,184L774,185L773,185
+L774,186L773,186L773,187L772,188L773,189L772,190L772,191L772,192L772,193L773,194L774,195L774,196L774,197L773,196L773,197L774,197L774,198L775,199L775,200L775,201L774,200L773,199
+L773,200L772,199L771,198L770,198L768,198L768,196L767,196L767,197L767,198L766,197L765,196L765,195L764,195L762,196L761,196L761,194L761,193L762,192L763,192L763,191L764,190L764,189
+L766,188L764,186L763,187L762,186L761,186L760,185L758,185L758,184L757,184L757,183L758,183L758,182L757,182L757,181L756,181L755,181L754,181L754,180L754,179L753,179L752,178L752,177
+L753,177L752,177L751,176L750,177L749,176L749,175L747,175L746,176L745,176L744,177L743,176L744,177L743,177L744,177L743,178L741,178L740,178L739,177L738,177L739,176L738,176L736,178
+L736,179L734,179L733,180L731,180L731,181L730,181L728,183Z
+M650,80L651,79L651,80L655,81L654,82L652,82L652,81Z
+M618,143L619,142L621,141L623,138L625,136L626,134L626,133L627,130L627,128L627,126L627,124L626,122L624,119L623,118L623,116L622,114L623,112L624,111L623,109L622,108L622,107L624,107
+L625,105L626,103L626,101L627,100L626,98L628,97L629,97L629,96L629,95L629,94L630,95L631,93L632,94L633,94L633,93L634,92L635,91L636,90L637,90L636,91L636,92L635,93
+L636,93L636,94L635,95L636,97L637,95L637,93L638,93L637,95L637,96L636,97L637,97L638,96L639,94L639,93L639,92L640,91L639,90L639,89L640,88L641,88L642,87L643,87
+L644,87L646,87L646,86L644,86L643,84L644,83L645,83L646,82L645,81L648,81L652,82L653,83L654,83L655,83L657,83L658,84L658,85L659,85L661,85L663,87L664,87L666,88
+L668,87L669,88L669,89L670,90L670,91L671,93L670,92L669,92L668,92L668,94L669,95L670,95L670,96L671,97L671,98L670,99L670,100L670,102L670,103L669,103L669,104L667,104
+L667,105L666,106L666,108L665,108L665,109L663,109L662,109L661,110L661,112L661,114L662,114L663,114L664,114L665,115L667,113L668,113L668,112L668,111L669,110L669,111L670,111L670,110
+L669,110L670,110L671,109L672,109L674,108L675,108L676,107L677,108L678,108L679,109L680,110L680,111L681,112L681,115L682,117L682,121L683,122L684,124L684,125L683,125L683,127L683,128
+L682,129L682,130L681,131L680,131L679,130L680,130L681,129L680,129L679,129L678,129L678,130L678,131L677,131L677,133L677,134L676,134L674,135L673,136L673,138L672,138L672,139L671,140
+L670,140L670,141L669,142L668,142L669,144L668,144L664,144L655,144L648,144L648,143L643,143L633,143L622,143Z
+M581,48L582,48L587,46L588,46L590,44L592,44L594,44L593,44L591,45L591,46L590,46L587,47L585,48L586,48L583,49L582,49Z
+M564,69L565,68L568,68L570,67L571,66L572,65L573,65L575,65L576,65L577,64L578,64L581,63L583,62L584,62L586,62L586,61L588,60L589,60L590,58L591,58L593,57L594,56
+L597,55L600,55L603,55L604,55L604,56L603,56L602,56L601,56L601,57L599,57L598,59L597,59L596,60L595,61L594,62L593,62L593,65L593,66L594,65L594,64L595,64L596,63
+L598,63L597,63L597,64L596,65L597,63L599,63L600,63L601,63L602,64L603,64L604,64L604,65L605,65L606,65L606,66L607,67L608,68L609,68L609,69L610,70L611,70L613,70
+L615,69L616,70L617,71L618,71L618,70L619,70L620,71L620,70L619,69L620,69L621,69L620,70L621,70L623,69L625,69L628,67L629,67L632,67L634,67L636,67L638,67L641,66
+L642,66L644,66L646,66L645,67L644,68L645,69L644,69L645,70L646,70L647,70L648,71L650,70L651,70L651,71L652,71L653,71L653,70L654,70L656,70L657,69L658,69L658,70
+L658,71L658,73L658,74L657,74L656,75L657,75L658,75L659,75L660,75L659,76L660,77L661,77L662,78L662,77L663,78L664,77L663,76L666,76L667,77L668,78L667,79L665,78
+L663,79L662,78L661,78L660,78L658,78L655,78L654,79L652,78L652,77L651,77L650,77L650,78L649,78L649,79L649,80L648,79L647,79L646,79L646,78L645,77L643,77L642,77
+L640,76L639,76L638,76L637,76L636,77L635,78L633,78L632,78L631,78L631,79L630,78L629,78L628,78L627,78L626,78L625,79L625,80L625,81L624,81L623,81L622,81L622,82
+L621,82L621,83L621,84L620,83L619,83L620,82L621,81L622,80L622,79L621,79L620,80L618,80L618,81L617,82L616,82L616,83L615,82L615,81L615,80L614,80L614,82L612,83
+L611,84L610,86L609,87L608,89L606,91L606,92L605,91L604,90L605,88L605,87L604,88L602,88L602,87L602,86L603,86L603,85L603,84L603,83L603,82L602,82L602,81L601,81
+L600,81L599,81L598,80L599,80L598,79L596,78L594,78L593,78L592,77L591,77L591,78L590,78L590,77L589,77L588,77L584,75L568,72L567,70L565,69Z
+M553,279L553,278L552,277L553,277L554,277L554,276L554,275L553,274L554,272L553,273L552,273L553,272L552,271L552,272L551,272L552,271L552,270L553,270L553,269L552,269L552,268L553,268
+L553,269L554,269L554,268L553,268L553,267L554,267L555,267L554,266L555,265L554,264L555,263L555,264L556,264L555,263L556,263L557,262L556,262L556,261L557,261L558,261L557,261L556,260
+L557,260L558,259L559,259L558,258L559,258L560,258L560,259L560,258L561,257L561,256L562,255L561,254L561,253L562,253L562,254L563,253L562,253L561,252L562,252L562,251L562,252L563,252
+L563,251L563,250L564,251L565,250L566,249L565,248L578,248L586,248L597,248L598,249L599,250L598,254L597,263L597,265L595,280L594,283L593,292L593,296L593,306L594,312L594,317L594,320
+L593,320L593,321L592,320L591,320L590,320L589,320L588,320L587,319L585,319L584,320L582,320L581,321L581,320L580,320L580,321L579,322L578,323L578,322L577,323L576,323L576,322L576,321
+L576,320L575,319L575,318L574,318L573,317L573,315L572,315L573,314L573,313L573,312L574,311L574,310L565,310L558,310L545,310L546,310L547,309L546,308L546,307L545,306L546,306L547,306
+L547,305L547,304L546,304L547,303L547,304L548,304L547,303L547,302L548,302L549,301L548,301L547,301L547,300L548,300L549,300L549,299L550,299L551,298L550,298L550,297L551,297L552,296
+L552,295L553,295L554,295L554,294L553,294L553,293L554,294L554,293L555,292L554,292L554,293L553,292L553,291L554,291L555,291L555,290L556,290L557,289L556,289L555,289L555,288L556,288
+L555,288L553,287L553,286L554,286L555,287L554,286L555,285L555,284L554,285L553,285L553,284L554,284L554,283L553,283L553,282L553,281L554,281L554,280L554,279L553,279L553,280L552,281
+L552,280Z
+M179,31L192,31L204,31L215,31L225,31L244,31L255,31L267,31L285,31L293,31L308,31L321,31L328,31L344,31L350,31L359,31L359,40L359,41L359,78L359,81L359,93L353,93
+L339,93L332,93L331,93L321,93L314,93L313,93L296,93L284,93L283,93L273,93L268,93L267,93L265,93L264,93L259,93L258,93L254,93L254,95L254,99L254,101L253,101L253,100
+L252,99L250,97L249,97L248,98L247,99L248,100L246,100L244,100L243,101L242,100L241,100L240,100L238,100L237,100L236,100L235,100L235,101L234,102L233,101L232,101L230,101L229,101
+L228,101L227,102L228,103L227,103L227,102L226,102L225,102L225,101L225,100L224,99L224,98L223,97L221,96L220,96L218,95L218,94L218,93L218,92L217,92L217,91L216,91L216,90
+L215,89L214,88L214,87L213,86L214,86L214,85L213,85L213,84L212,83L211,83L212,83L211,82L210,82L210,83L209,83L208,84L207,85L206,85L205,86L205,85L204,85L203,84
+L202,84L202,83L203,82L202,81L202,80L204,80L204,79L204,78L203,77L203,76L202,76L202,75L203,75L203,74L203,73L204,73L204,71L204,70L205,70L205,68L205,67L203,67
+L203,68L202,68L201,68L200,67L201,67L200,66L199,66L199,67L198,66L199,66L197,65L196,64L196,63L195,62L194,62L193,61L192,60L191,60L191,59L190,59L191,59L190,58
+L189,58L187,57L184,55L185,55L186,55L185,54L184,54L184,53L185,53L184,52L184,51L183,51L183,50L182,49L181,49L179,47L179,43L179,42Z
+M847,93L848,92L849,91L848,91L849,90L848,89L849,89L850,89L851,88L852,89L853,89L854,88L855,98L855,110L855,111L855,115L856,115L855,117L856,117L855,118L856,119L858,121
+L858,122L859,123L858,125L858,126L857,126L856,126L855,126L854,127L853,127L852,127L852,128L851,128L851,129L844,129L833,128L832,128L832,126L832,125L833,124L833,123L833,122L833,120
+L834,119L834,118L834,117L834,116L834,115L835,115L835,113L836,113L837,112L837,111L838,110L838,109L839,108L840,107L840,106L839,106L839,105L839,104L840,104L841,103L842,103L843,103
+L843,102L844,102L845,102L845,101L846,101L846,100L847,100L847,99L846,98L846,97L846,96L847,95L848,94Z
+M809,160L809,161L809,162L807,163L806,163L806,162L807,162L807,161Z
+M724,135L725,135L728,133L730,132L731,131L733,131L733,130L734,130L734,129L736,128L737,127L737,126L736,126L736,125L735,124L735,123L734,123L734,122L734,120L735,120L737,119L741,118
+L743,118L744,118L746,118L748,118L753,119L754,119L755,120L756,120L757,120L759,120L761,120L763,120L764,120L766,120L766,119L768,119L769,119L770,119L771,118L772,117L773,117L774,116
+L776,116L777,115L777,114L777,112L776,111L776,110L777,110L777,111L778,110L777,109L776,109L775,108L774,108L774,107L775,105L776,105L778,105L778,104L779,104L780,103L781,103L783,102
+L783,101L784,101L786,99L787,98L790,96L794,94L795,93L796,93L798,93L799,93L800,93L805,93L808,93L814,93L815,93L820,93L820,94L820,95L819,96L820,96L819,97L819,98
+L819,99L819,100L820,101L821,102L820,103L820,104L820,105L819,106L819,107L818,108L819,108L819,110L819,111L820,112L819,113L819,115L819,114L820,114L821,115L821,120L821,126L821,127
+L821,128L819,133L817,138L818,139L817,144L817,148L817,150L818,152L814,153L815,155L815,156L814,156L814,157L813,157L813,158L814,157L815,157L817,156L818,156L819,156L821,156L822,156
+L823,156L824,155L824,156L828,156L830,155L831,155L833,154L834,153L835,153L836,153L835,153L836,154L837,155L838,154L838,155L839,155L840,154L841,154L842,154L838,155L834,157L831,158
+L827,159L824,160L822,161L820,161L817,161L813,161L811,162L810,162L810,161L809,161L810,160L809,160L810,160L810,159L810,158L812,155L811,155L804,152L800,149L799,149L799,148L798,148
+L797,148L796,147L795,148L795,147L794,146L794,145L794,143L793,143L794,143L793,142L792,142L791,142L791,140L790,140L784,140L775,140L769,139L763,140L750,140L741,139L737,140L724,140
+L724,139Z
+M648,144L655,144L664,144L668,144L669,144L670,144L672,145L673,145L674,146L675,147L676,147L677,147L677,146L678,147L679,147L681,148L682,149L683,149L685,148L686,148L687,148L690,147
+L692,148L693,147L694,147L695,147L697,145L698,145L701,143L705,142L706,142L708,141L711,140L712,140L712,161L711,161L710,161L710,162L711,162L711,163L711,164L711,166L710,167L710,168
+L709,168L709,169L709,171L709,172L708,172L708,173L708,174L707,174L708,175L707,175L707,176L706,177L704,178L703,178L703,179L702,179L702,180L701,180L700,181L699,181L699,180L698,180
+L697,181L696,182L695,182L694,183L694,184L693,185L694,186L693,187L692,187L692,188L691,188L692,187L691,186L690,186L689,186L688,188L687,189L687,191L687,192L686,192L686,193L685,194
+L685,195L684,195L682,195L681,195L681,194L680,194L679,193L678,193L677,192L677,191L677,190L675,190L674,191L673,191L673,192L671,192L670,192L669,191L668,191L667,191L666,191L665,192
+L664,191L663,191L662,190L661,189L659,190L657,189L657,188L656,187L655,186L654,185L653,184L652,185L652,184L651,185L650,184L649,184L648,184L648,181L648,177L648,172L648,166L648,147Z
+M67,73L68,73L69,74L69,75L71,75L73,75L76,76L77,77L78,78L78,79L78,80L79,82L78,82L79,83L80,84L83,84L84,84L85,85L86,85L87,84L88,84L91,83
+L92,82L93,82L94,82L96,82L97,82L98,82L99,82L100,82L102,83L102,84L103,84L104,83L106,83L107,83L110,82L110,81L112,82L113,82L114,82L116,82L117,82L117,81
+L119,81L120,80L123,80L125,80L126,79L128,79L131,78L132,79L133,79L135,78L144,77L157,78L166,78L167,79L168,79L169,80L170,80L170,81L171,81L172,82L173,83L173,84
+L172,85L172,86L171,86L170,88L170,89L169,89L169,91L168,91L168,92L167,93L167,94L167,95L166,96L164,97L164,98L163,99L163,100L162,101L162,102L161,102L162,103L162,104
+L163,104L164,105L165,105L166,105L166,106L167,106L166,107L165,107L165,108L166,108L166,109L165,110L165,111L165,139L156,140L141,140L140,140L132,140L120,140L115,140L104,140L98,140
+L90,139L88,139L82,139L80,139L74,139L73,139L70,140L66,139L65,140L57,140L56,139L55,138L54,137L55,137L54,136L54,135L54,134L53,133L54,131L54,129L53,128L52,128
+L52,126L52,125L53,124L53,123L53,122L54,121L54,120L54,119L55,119L55,118L56,116L57,114L58,110L58,107L58,104L59,102L59,101L59,98L59,97L59,95L60,92L60,91
+L61,89L60,88L61,86L60,85L61,85L61,83L61,82L60,81L61,80L60,79L60,78L61,78L61,76L60,74L61,75L62,75L63,74L64,74L64,75L65,74L66,74Z
+M574,232L575,232L575,231L576,231L576,230L574,229L575,229L576,229L577,229L577,228L576,228L576,227L577,227L577,226L577,225L578,225L579,225L580,225L585,225L592,225L599,225L600,224
+L599,222L602,222L602,223L608,223L613,223L621,222L622,223L622,222L625,222L629,223L633,223L638,223L641,223L645,223L647,223L652,223L656,223L660,223L665,223L667,223L671,223L680,223
+L683,223L691,223L695,223L694,224L695,225L694,225L694,226L694,227L693,227L692,227L691,228L690,230L689,231L688,231L688,230L687,230L686,230L685,231L684,231L683,232L682,233L681,233
+L681,232L681,231L679,232L678,234L677,233L676,234L675,236L674,236L673,236L672,237L671,237L670,238L669,238L668,239L663,239L663,240L662,240L661,241L660,242L659,243L660,243L659,244
+L657,244L656,245L655,248L645,248L638,248L636,248L633,248L624,248L622,248L617,248L608,248L605,248L597,248L586,248L578,248L565,248L566,247L567,248L567,246L568,246L569,246L568,245
+L569,245L569,244L568,244L568,243L569,242L568,242L567,242L567,241L569,241L569,242L570,241L569,240L570,239L571,240L571,239L572,238L571,238L571,237L571,236L572,237L573,236L574,236
+L574,235L573,235L574,234L575,234L574,233Z
+M209,140L213,140L227,140L237,139L237,140L248,140L254,139L254,146L254,149L254,155L259,155L266,155L269,155L277,155L284,155L284,162L284,163L284,187L284,190L284,197L284,199L284,209
+L284,217L276,217L263,217L254,217L249,217L232,217L220,217L209,217L209,205L209,202L209,199L209,195L209,191L209,169L209,167L209,159L209,155Z
+M785,202L786,202L791,201L791,202L790,203L789,204L788,204L787,205L787,206L786,207L786,208L785,210L784,211L784,212L783,212L783,213L783,214L782,215L781,215L781,216L780,216L780,215
+L780,214L780,213L780,212L780,211L780,210L781,209L781,208L782,207L783,205L784,205L785,204L785,203L784,203Z
+M690,209L691,209L690,210L691,210L691,211L692,212L692,213L693,213L694,213L695,214L697,214L697,213L699,213L699,212L700,212L702,213L703,213L705,212L706,212L707,212L707,211L707,210
+L708,211L711,210L712,210L713,210L716,209L715,209L715,208L716,208L717,207L716,207L716,206L716,205L717,204L719,202L720,202L720,201L721,200L721,199L723,198L723,197L724,196L725,195
+L725,194L725,192L727,193L728,194L730,195L732,194L733,192L733,191L734,191L734,190L735,189L735,188L737,190L738,188L739,187L740,187L741,186L741,187L742,186L741,186L743,184L744,183
+L743,183L744,182L745,181L745,180L745,179L748,181L753,184L754,182L754,181L755,181L756,181L757,181L757,182L758,182L758,183L757,183L757,184L758,184L758,185L760,185L761,186L762,186
+L763,187L764,188L764,189L764,190L763,191L763,192L762,192L761,192L760,194L760,195L760,196L761,196L763,196L764,196L764,195L765,196L765,197L766,198L767,199L769,199L771,199L771,200
+L772,200L772,201L773,201L774,202L775,202L776,203L776,204L775,204L775,206L776,206L775,207L776,207L775,208L773,207L772,207L772,206L771,205L770,205L770,204L769,204L768,203L767,203
+L767,202L766,202L768,203L769,205L770,205L771,205L771,207L772,207L773,207L774,208L776,208L775,209L776,209L776,210L776,211L776,212L775,211L774,211L773,211L774,212L774,213L775,213
+L774,213L773,213L773,214L774,214L774,215L775,214L775,215L776,215L776,216L775,217L774,217L773,217L771,216L771,215L770,214L769,214L768,213L767,213L766,213L766,214L767,214L768,214
+L769,215L770,214L770,216L771,217L773,218L773,219L774,219L775,218L775,219L775,218L776,218L777,218L779,218L780,218L781,220L781,222L782,223L782,224L774,224L768,224L766,224L761,224
+L746,224L742,224L727,224L718,224L716,224L709,224L707,224L702,224L699,224L695,223L691,223L683,223L680,223L671,223L667,223L665,223L667,222L668,222L670,222L672,221L673,221L673,220
+L674,219L675,219L677,219L677,218L677,217L678,217L679,216L679,215L680,215L682,214L683,213L685,213Z
+M78,43L79,42L80,41L80,40L81,40L81,41L82,42L81,42L80,43L79,43L81,43L81,44L82,45L81,45L82,46L82,45L83,45L84,46L85,47L84,48L83,47L82,47
+L81,46L81,45L81,44L80,44Z
+M72,37L73,37L74,38L75,38L74,37L76,35L77,35L79,36L78,37L78,38L78,39L78,40L77,40L76,39L76,40L74,39L73,39L72,38Z
+M165,31L164,35L164,41L164,45L164,54L164,55L164,71L164,72L165,73L166,74L166,75L165,76L166,76L166,78L157,78L144,77L135,78L133,79L132,79L131,78L128,79L126,79
+L125,80L123,80L120,80L119,81L117,81L117,82L116,82L114,82L113,82L112,82L110,81L110,82L107,83L106,83L104,83L103,84L102,84L102,83L100,82L99,82L98,82L97,82
+L96,82L94,82L93,82L92,82L91,83L88,84L87,84L86,85L85,85L84,84L83,84L80,84L79,83L78,82L79,82L78,80L78,79L78,78L77,77L76,76L73,75L71,75
+L69,75L69,74L68,73L67,73L65,73L64,73L63,73L62,74L61,74L60,73L59,73L59,72L59,70L59,68L60,68L60,70L60,72L61,72L61,71L60,71L60,70L61,70
+L62,69L61,68L61,67L63,66L62,66L61,66L60,66L61,67L60,67L59,66L59,65L58,63L59,64L62,63L62,62L60,62L58,61L58,62L58,63L57,63L57,60L56,58
+L55,56L55,54L54,53L54,51L53,50L53,49L52,49L51,48L50,47L50,45L49,44L50,43L50,41L49,41L49,40L50,40L52,41L54,42L55,42L56,43L56,42L58,43
+L60,44L63,44L64,44L66,44L67,44L68,44L69,45L71,45L73,44L74,45L75,45L76,45L76,46L77,46L77,47L77,46L78,46L77,45L77,44L79,44L79,45L78,45
+L78,46L79,46L79,45L80,45L80,46L79,46L80,47L80,48L81,48L80,49L79,50L78,51L78,50L78,49L77,51L77,52L75,52L73,55L73,56L75,57L75,56L76,56
+L77,55L74,56L73,56L75,53L77,52L79,52L79,51L80,50L81,49L81,47L82,48L83,50L82,50L82,51L82,52L83,52L83,53L82,53L82,54L83,54L82,55L82,56
+L81,57L82,58L81,59L80,58L80,56L79,57L79,58L80,59L80,60L79,60L78,59L77,58L78,58L78,57L78,56L78,57L77,58L77,59L78,59L78,60L80,60L80,59
+L81,59L82,58L82,57L83,58L84,58L84,57L85,57L85,56L85,55L84,55L85,55L84,54L84,53L85,53L84,52L84,51L84,49L85,49L85,47L87,47L87,46L86,46
+L85,45L85,44L84,43L83,43L83,44L84,45L84,46L83,44L82,44L82,43L83,42L84,43L84,42L84,41L82,41L82,40L80,40L80,39L79,39L81,38L81,39L82,39
+L83,39L82,38L83,38L84,37L82,36L82,35L83,35L82,34L81,35L80,35L81,36L80,35L80,34L79,34L79,33L78,33L79,32L78,32L79,31L89,31L94,31L102,31
+L109,31L119,31L129,31L137,31L147,31Z
+M540,67L541,67L543,67L545,66L546,66L547,66L550,65L551,64L552,64L553,64L554,64L555,63L556,63L557,63L559,64L558,65L557,66L557,67L556,67L556,68L559,67L561,68
+L562,68L564,69L565,69L567,70L568,72L584,75L588,77L589,77L590,77L590,78L591,78L591,77L592,77L593,78L594,78L596,78L598,79L599,80L598,80L599,81L600,81L601,81
+L602,81L602,82L603,82L603,83L603,84L603,85L603,86L602,86L602,87L602,88L604,88L605,87L605,88L604,90L605,91L606,92L606,93L604,94L602,94L603,95L602,95L601,96
+L601,97L600,97L600,99L599,100L600,100L601,100L601,99L603,99L604,98L604,97L606,96L607,95L608,95L609,95L609,94L610,93L611,92L611,90L612,90L613,90L613,89L614,88
+L615,88L615,90L614,90L614,92L613,92L613,93L612,93L612,94L612,95L611,95L610,96L610,97L609,99L608,99L608,100L607,104L607,105L607,106L605,107L605,108L604,110L604,111
+L605,112L604,113L603,115L603,117L602,118L601,120L602,121L601,122L602,123L602,124L602,125L602,126L603,127L603,129L603,130L603,132L599,132L590,132L588,132L578,132L575,132L563,132
+L560,132L560,131L559,130L558,129L556,129L554,128L553,126L553,125L552,123L552,122L553,122L553,121L554,120L553,119L552,119L552,118L551,117L552,116L551,116L552,115L551,114L551,112
+L551,111L549,109L548,108L546,108L544,107L543,106L542,105L542,104L541,104L541,103L540,103L539,102L537,102L536,101L535,100L532,100L531,99L529,97L528,97L529,96L528,95L529,94
+L528,93L529,93L528,92L529,91L528,90L529,90L529,88L530,88L529,87L530,87L530,86L529,85L528,84L527,84L527,83L527,82L528,81L529,79L530,79L532,78L533,78L533,77
+L535,77L535,76L536,76L536,67L537,67L538,66L539,66Z
+M359,124L375,124L383,124L392,124L396,124L407,124L418,124L426,124L436,124L443,124L443,125L446,126L448,127L450,128L451,128L451,127L452,126L453,126L455,126L456,126L457,126L458,126
+L459,126L460,126L462,126L462,127L463,127L463,128L465,128L466,128L468,129L469,129L470,129L469,130L470,131L471,132L472,132L473,132L474,132L474,133L474,134L474,135L475,136L475,137
+L476,138L476,139L477,139L476,139L477,139L477,140L478,140L478,141L478,142L479,143L478,143L479,144L478,144L479,145L478,145L479,146L479,147L480,147L480,148L481,148L481,149L481,150
+L482,150L481,151L481,152L482,152L482,153L482,154L482,155L483,155L482,156L483,157L482,157L483,158L482,159L483,160L484,161L483,162L485,162L485,163L485,164L486,166L487,166L488,167
+L488,168L489,169L489,170L490,170L483,170L475,170L461,170L446,170L438,170L423,170L409,170L403,170L389,170L389,155L382,155L374,155L359,155Z
+M673,248L678,247L679,247L680,246L682,246L683,245L684,245L686,245L696,245L701,246L704,246L704,247L706,246L708,249L708,251L718,251L722,251L725,251L730,255L731,257L737,261L742,266
+L741,266L739,267L738,267L736,269L735,270L735,271L734,272L733,273L732,275L732,276L731,277L730,278L730,279L729,279L728,279L727,278L726,279L726,280L726,281L725,281L724,282L722,283
+L722,282L721,282L721,283L722,283L722,284L720,285L719,285L718,285L717,286L715,287L714,287L713,287L714,288L713,289L711,290L710,291L710,290L709,289L709,290L710,291L709,292L708,293
+L707,293L706,294L707,294L706,294L705,293L704,293L703,293L703,292L703,291L703,290L703,289L702,288L702,287L701,286L699,286L699,285L699,284L699,283L699,281L698,281L697,280L698,279
+L697,278L696,278L695,278L694,277L693,276L694,276L693,276L692,275L691,274L691,273L691,272L690,271L689,270L688,270L687,269L687,268L686,267L685,266L683,265L682,264L681,263L680,262
+L680,261L679,261L679,260L678,259L678,258L677,258L677,257L677,256L676,256L675,256L674,256L672,254L670,253L670,252L670,251L672,250L673,249Z
+M166,78L166,76L165,76L166,75L166,74L165,73L164,72L164,71L164,55L164,54L164,45L164,41L164,35L165,31L174,31L179,31L179,42L179,43L179,47L181,49L182,49L183,50
+L183,51L184,51L184,52L185,53L184,53L184,54L185,54L186,55L185,55L184,55L187,57L189,58L190,58L191,59L190,59L191,59L191,60L192,60L193,61L194,62L195,62L196,63
+L196,64L197,65L199,66L198,66L199,67L199,66L200,66L201,67L200,67L201,68L202,68L203,68L203,67L205,67L205,68L205,70L204,70L204,71L204,73L203,73L203,74L203,75
+L202,75L202,76L203,76L203,77L204,78L204,79L204,80L202,80L202,81L203,82L202,83L202,84L203,84L204,85L205,85L205,86L206,85L207,85L208,84L209,83L210,83L210,82
+L211,82L212,83L211,83L212,83L213,84L213,85L214,85L214,86L213,86L214,87L214,88L215,89L216,90L216,91L217,91L217,92L218,92L218,93L218,94L218,95L220,96L221,96
+L223,97L224,98L224,99L225,100L225,101L225,102L226,102L227,102L227,103L228,103L227,102L228,101L229,101L230,101L232,101L233,101L234,102L235,101L235,100L236,100L237,100L238,100
+L240,100L241,100L242,100L243,101L244,100L246,100L248,100L247,99L248,98L249,97L250,97L252,99L253,100L253,101L254,101L254,103L254,107L254,113L254,114L254,128L254,130L254,139
+L248,140L237,140L237,139L227,140L213,140L209,140L203,140L201,140L198,139L195,140L190,140L174,140L165,139L165,111L165,110L166,109L166,108L165,108L165,107L166,107L167,106L166,106
+L166,105L165,105L164,105L163,104L162,104L162,103L161,102L162,102L162,101L163,100L163,99L164,98L164,97L166,96L167,95L167,94L167,93L168,92L168,91L169,91L169,89L170,89
+L170,88L171,86L172,86L172,85L173,84L173,83L172,82L171,81L170,81L170,80L169,80L168,79L167,79Z
+M120,140L132,140L140,140L141,140L156,140L165,139L174,140L190,140L195,140L198,139L201,140L203,140L209,140L209,155L209,159L209,167L209,169L209,191L209,195L209,199L209,202L209,205
+L209,217L209,223L209,226L209,229L209,230L208,232L206,232L205,232L205,231L204,230L202,230L201,230L200,230L200,231L199,231L199,232L199,233L199,234L200,234L200,235L199,236L200,236
+L199,237L200,237L200,238L200,240L200,241L201,242L201,243L201,245L201,246L200,246L201,247L200,248L193,241L189,238L176,228L159,215L153,210L149,207L142,202L137,198L134,196L128,191
+L121,187L120,186L120,183L120,181L120,175L120,169L120,159Z
+M820,93L824,93L830,93L832,93L835,93L838,93L847,93L848,94L847,95L846,96L846,97L846,98L847,99L847,100L846,100L846,101L845,101L845,102L844,102L843,102L843,103L842,103
+L841,103L840,104L839,104L839,105L839,106L840,106L840,107L839,108L838,109L838,110L837,111L837,112L836,113L835,113L835,115L834,115L834,116L834,117L834,118L834,119L833,120L833,122
+L833,123L833,124L832,125L832,126L832,128L833,128L821,128L821,127L821,126L821,120L821,115L820,114L819,114L819,115L819,113L820,112L819,111L819,110L819,108L818,108L819,107L819,106
+L820,105L820,104L820,103L821,102L820,101L819,100L819,99L819,98L819,97L820,96L819,96L820,95L820,94Z
+M540,332L540,331L541,332L541,331L542,331L544,332L544,333L543,333L543,334Z
+M509,279L519,279L524,279L532,279L541,279L553,279L552,280L552,281L553,280L553,279L554,279L554,280L554,281L553,281L553,282L553,283L554,283L554,284L553,284L553,285L554,285L555,284
+L555,285L554,286L555,287L554,286L553,286L553,287L555,288L556,288L555,288L555,289L556,289L557,289L556,290L555,290L555,291L554,291L553,291L553,292L554,293L554,292L555,292L554,293
+L554,294L553,293L553,294L554,294L554,295L553,295L552,295L552,296L551,297L550,297L550,298L551,298L550,299L549,299L549,300L548,300L547,300L547,301L548,301L549,301L548,302L547,302
+L547,303L548,304L547,304L547,303L546,304L547,304L547,305L547,306L546,306L545,306L546,307L546,308L547,309L546,310L545,310L558,310L565,310L574,310L574,311L573,312L573,313L573,314
+L572,315L573,315L573,317L574,318L575,318L575,319L576,320L576,321L576,322L576,323L577,323L576,323L575,324L574,325L573,325L572,325L572,326L573,326L574,326L574,327L575,328L576,327
+L576,326L578,325L578,324L579,325L579,326L579,327L580,327L581,326L582,326L582,327L581,327L580,327L581,327L581,328L580,328L580,329L581,328L580,329L579,329L579,330L579,331L578,331
+L578,330L577,330L577,331L578,331L577,331L576,331L575,331L576,332L575,331L575,332L575,333L576,333L576,334L577,334L577,335L578,335L579,335L580,335L581,336L582,336L583,337L583,338
+L584,338L585,338L584,338L584,339L584,340L583,339L583,341L582,341L582,340L581,340L580,342L579,342L579,341L580,341L580,340L580,339L581,339L581,338L580,338L580,339L579,339L578,338
+L576,337L575,336L572,336L569,338L567,340L566,340L566,339L566,338L565,337L564,337L564,336L563,336L562,336L562,337L561,336L561,337L562,337L561,337L561,338L560,338L560,339L559,339
+L558,339L558,340L557,340L557,339L556,338L555,338L554,338L553,338L552,337L551,337L550,336L551,336L551,335L551,336L552,336L552,337L553,337L553,336L552,335L552,334L551,334L551,335
+L550,335L550,334L550,333L548,334L548,333L547,333L547,331L545,331L546,331L546,330L544,329L543,330L542,330L542,329L543,329L543,328L542,328L541,328L540,328L540,329L539,329L538,330
+L538,329L537,329L537,330L538,330L538,331L539,331L540,331L539,332L538,332L536,333L535,333L531,332L529,331L526,330L525,330L522,329L521,329L520,329L518,329L515,329L514,330L512,330
+L512,329L511,329L511,328L512,328L513,327L513,326L514,325L514,324L515,323L514,322L514,321L514,320L514,319L515,319L514,317L515,316L515,315L516,315L516,314L516,313L517,313L516,312
+L517,311L516,310L517,310L517,309L517,308L517,307L516,307L516,306L515,306L515,305L515,304L514,304L514,303L514,302L513,302L513,301L512,301L513,300L513,299L513,298L512,297L511,296
+L510,296L510,295L509,295Z
+M842,150L843,150L842,149L843,149L843,146L843,144L843,141L843,139L849,139L849,141L850,141L850,142L850,143L851,143L852,144L851,145L850,145L851,144L850,143L849,143L849,145L848,144
+L849,145L849,146L848,146L849,147L849,148L848,148L848,149L847,149L846,149L844,150Z
+ `);
+ function draw() {
+  const style = getComputedStyle(map);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = style.getPropertyValue('--land');
+  context.strokeStyle = style.getPropertyValue('--boundaries');
+  context.lineWidth = 1.4;
+  context.fill(boundaries, 'evenodd');
+  context.stroke(boundaries);
+ }
+ const coordinates = new Map();
+ for (const sale of sales) {
+  if (sale.latitude === null || sale.longitude === null) continue;
+  const key = cityName(sale);
+  if (!coordinates.has(key)) coordinates.set(key, {latitudes: [], longitudes: []});
+  const point = coordinates.get(key);
+  point.latitudes.push(sale.latitude);
+  point.longitudes.push(sale.longitude);
+ }
+ const points = [...coordinates].map(([city, {latitudes, longitudes}]) => {
+  const lat = middle(latitudes), lon = middle(longitudes);
+  const [x, y] = project(lat, lon);
+  return {city, lat, lon, x, y};
+ }).sort((a, b) => a.city.localeCompare(b.city));
+ let selected = '', openGroup;
+ function markSelection() {
+  for (const marker of markers.children) {
+   const active = marker.cities.some(point => point.city === selected);
+   marker.classList.toggle('active', active);
+   if (marker.cities.length === 1) marker.setAttribute('aria-pressed', String(active));
+  }
+  for (const button of choices.children) {
+   button.setAttribute('aria-pressed', String(button.dataset.city === selected));
+  }
+ }
+ function closeGroup() {
+  if (openGroup) openGroup.setAttribute('aria-expanded', 'false');
+  openGroup = undefined;
+  choices.hidden = true;
+  choices.replaceChildren();
+ }
+ function buttonFor(label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  return button;
+ }
+ function placeMarkers() {
+  closeGroup();
+  markers.replaceChildren();
+  const scale = map.clientWidth / canvas.width;
+  const groups = [];
+  for (const point of points) {
+   const group = groups.find(({x, y}) => Math.hypot(x - point.x, y - point.y) * scale < 32);
+   if (group) group.cities.push(point);
+   else groups.push({...point, cities: [point]});
+  }
+  for (const group of groups) {
+   const clustered = group.cities.length > 1;
+   const label = clustered ? group.cities.map(point => point.city).join(' / ') : group.city;
+   const button = buttonFor(label);
+   button.className = 'map-marker' + (clustered ? '' : ' single');
+   button.style.left = 100 * group.x / canvas.width + '%';
+   button.style.top = 100 * group.y / canvas.height + '%';
+   button.cities = group.cities;
+   if (clustered) {
+    button.textContent = group.cities.length;
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'map-cities');
+   } else {
+    button.title += ' · ' + group.lat.toFixed(3) + '°, ' + group.lon.toFixed(3) + '°';
+   }
+   button.addEventListener('click', () => {
+    const wasOpen = openGroup === button;
+    closeGroup();
+    if (!clustered) {
+     selectCity(group.city);
+    } else if (!wasOpen) {
+     openGroup = button;
+     button.setAttribute('aria-expanded', 'true');
+     for (const {city, lat, lon} of group.cities) {
+      const choice = buttonFor(city);
+      choice.dataset.city = city;
+      choice.textContent = city;
+      choice.title += ' · ' + lat.toFixed(3) + '°, ' + lon.toFixed(3) + '°';
+      choice.addEventListener('click', () => selectCity(city));
+      choices.append(choice);
+     }
+     choices.hidden = false;
+     markSelection();
+     choices.firstElementChild.focus();
+    }
+   });
+   markers.append(button);
+  }
+  markSelection();
+ }
+ choices.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const marker = openGroup;
+  closeGroup();
+  marker?.focus();
+ });
+ draw();
+ placeMarkers();
+ new ResizeObserver(placeMarkers).observe(map);
+ new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+ return {update(city) {
+  selected = city;
+  markSelection();
+ }};
+}
+
 function groupPrices(sales) {
  const groups = new Map();
  for (const {city, state, price} of sales) {
@@ -547,12 +1425,13 @@ function setupInteractiveQuestions(sales, eligibleSales) {
 async function init(){
  try{const response=await fetch('data/college_town_home_sales.csv');if(!response.ok)throw Error('Could not load CSV ('+response.status+')');
  const rows=parseCSV(await response.text());const header=rows.shift().map((v,i)=>i===0?v.replace(/^\uFEFF/,''):v);
- const [city, state, price, campus, saleDate, listDate, contractDate, tax, beds, distance] =
-  ['city', 'state', 'sale_price', 'university', 'sale_date', 'list_date', 'contract_date', 'tax_annual_amount', 'beds', 'miles_to_campus']
+ const [city, state, price, campus, saleDate, listDate, contractDate, tax, beds, distance, garage, latitude, longitude] =
+  ['city', 'state', 'sale_price', 'university', 'sale_date', 'list_date', 'contract_date', 'tax_annual_amount', 'beds', 'miles_to_campus', 'has_garage', 'latitude', 'longitude']
    .map(field => header.indexOf(field));
- if ([city, state, price, campus, saleDate, listDate, contractDate, tax, beds, distance].some(i => i < 0)) {
+ if ([city, state, price, campus, saleDate, listDate, contractDate, tax, beds, distance, garage, latitude, longitude].some(i => i < 0)) {
   throw Error('Expected fields are missing.');
  }
+ const optionalNumber = value => value?.trim() && Number.isFinite(Number(value)) ? Number(value) : null;
  const allSales = rows.map(row => {
   if (!row[city] || !row[state] || !row[price]?.trim() || !Number.isSafeInteger(Number(row[price]))) {
    throw Error('A sale is missing a city, state, or valid price.');
@@ -561,16 +1440,18 @@ async function init(){
    city: row[city], state: row[state], price: Number(row[price]), campus: row[campus],
    saleDate: row[saleDate], listDate: row[listDate], contractDate: row[contractDate],
    tax: row[tax] === '' ? null : Number(row[tax]),
-   beds: Number(row[beds]), distance: Number(row[distance])
+   beds: Number(row[beds]), distance: Number(row[distance]),
+   explorerBeds: optionalNumber(row[beds]), explorerDistance: optionalNumber(row[distance]),
+   garage: row[garage] === '1' ? 'yes' : row[garage] === '0' ? 'no' : 'unknown',
+   latitude: optionalNumber(row[latitude]), longitude: optionalNumber(row[longitude])
   };
  });
  records = allSales.filter(sale => sale.price >= 10000 && sale.price <= 5000000);
  if(!records.length)throw Error('No eligible sales found.');
- for(const s of [...new Set(records.map(r=>r.state))].sort()){const opt=document.createElement('option');opt.value=s;opt.textContent=s;el('state').append(opt)}
  el('countNote').textContent=integer(rows.length)+' original records; '+integer(records.length)+' eligible sales across '+new Set(records.map(r=>r.city+', '+r.state)).size+' cities.';
- for(const id of ['budget','state','sort'])el(id).addEventListener('input',render);render();
  renderAnalysis(allSales);
  setupInteractiveQuestions(allSales, records);
+ setupExplorer(allSales);
  }catch(error){
   const message = 'Unable to load sales data. ' + error.message;
   for (const id of ['status', 'median-answer', 'gap-answer', 'rank-answer', 'trend-answer', 'market-answer', 'tax-answer',
