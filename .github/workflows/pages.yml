@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p _site/data _site/docs
           cp index.html _site/
+          cp -R assets _site/
           cp data/college_town_home_sales.csv _site/data/
           cp docs/data_description_sheet.md _site/docs/
       - name: Package the files
