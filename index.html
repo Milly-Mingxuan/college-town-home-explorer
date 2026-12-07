@@ -88,10 +88,29 @@ button:disabled{opacity:.65;cursor:default}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.controls{grid-template-columns:1fr}.stats,.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map{overflow:visible}.map-marker{width:21px;height:21px}.stat{padding:12px}}
 @media(max-width:380px){.comparison{gap:6px}.comparison>div{padding:8px}}
-</style></head>
-<body><header><div class="header-top"><nav>Campus Home Explorer · Housing research</nav><button id="theme-toggle" type="button">Dark mode</button></div><h1>Where can you<br>afford a home?</h1><p>One budget, many college towns. Explore completed home sales and see where your buying power would have gone furthest.</p></header>
+</style>
+<link rel="stylesheet" href="assets/interface.css">
+</head>
+<body>
+<a class="skip-link" href="#explorer">Skip to explorer</a>
+<header>
+<div class="header-top site-width">
+<a class="brand" href="./">Campus Home Explorer</a>
+<nav aria-label="Main navigation">
+<a href="#explorer">Explorer</a>
+<a href="#questions">Q1–Q10</a>
+<a href="#insights-title">Insights</a>
+<a href="#methods-title">Data and Methods</a>
+</nav>
+<button id="theme-toggle" type="button">Dark mode</button>
+</div>
+<div class="hero site-width">
+<h1>Where can you afford a home?</h1>
+<p>Compare historical home sales across college towns and see how far your purchase budget would have gone.</p>
+</div>
+</header>
 <main>
-<section class="panel controls" aria-labelledby="filters-title">
+<section id="explorer" class="panel controls" aria-labelledby="filters-title">
 <div class="section-heading"><h2 id="filters-title">Explore historical sales</h2><button id="reset-filters" type="button">Reset filters</button></div>
 <div class="budget-control"><label class="label" for="budget">Purchase budget</label><output id="budgetLabel" for="budget">$300,000</output><input id="budget" type="range" min="50000" max="1500000" step="25000" value="300000"><div class="ends"><span>$50k</span><span>$1.5m</span></div></div>
 <div class="filter-grid">
@@ -141,22 +160,37 @@ button:disabled{opacity:.65;cursor:default}
 </section>
 <section class="panel">
 <h2>College-town results</h2><p class="sub">Medians use all filtered sales in each city. Budget match is the share of those sales at or below your purchase budget.</p>
-<p id="status" role="status">Loading home sales data…</p>
+<p id="status" class="result-note" role="status" data-state="loading">Loading home sales data…</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="College-town results table"><table id="explorer-results"><thead><tr>
 <th scope="col"><button type="button" data-sort="city">City, State</button></th>
-<th scope="col" class="num"><button type="button" data-sort="median">Median price</button></th>
+<th scope="col" class="num"><button type="button" data-sort="median">Median price (USD)</button></th>
 <th scope="col" class="num"><button type="button" data-sort="count">Sales in budget</button></th>
 <th scope="col" class="num"><button type="button" data-sort="total">Filtered sales</button></th>
-<th scope="col"><button type="button" data-sort="share">Budget match</button></th>
+<th scope="col"><button type="button" data-sort="share">Budget match (%)</button></th>
 </tr></thead><tbody id="results"></tbody></table></div>
 </section>
+<nav id="questions" class="panel question-index" aria-labelledby="questions-heading">
+<h2 id="questions-heading">Research questions</h2>
+<ol>
+<li><a href="#median-title"><span>Q1</span> City medians</a></li>
+<li><a href="#gap-title"><span>Q2</span> Mean vs. median</a></li>
+<li><a href="#rank-title"><span>Q3</span> Ranking changes</a></li>
+<li><a href="#trend-title"><span>Q4</span> Annual price trends</a></li>
+<li><a href="#market-title"><span>Q5</span> Days on market</a></li>
+<li><a href="#tax-title"><span>Q6</span> Property tax burden</a></li>
+<li><a href="#q7-title"><span>Q7</span> Price by bedroom count</a></li>
+<li><a href="#q8-title"><span>Q8</span> Market time by price</a></li>
+<li><a href="#q9-title"><span>Q9</span> Monthly sales</a></li>
+<li><a href="#q10-title"><span>Q10</span> Distance to campus</a></li>
+</ol>
+</nav>
 <section class="panel analysis" aria-labelledby="median-title">
 <h2 id="median-title">Q1. Which city has the highest median sale price?</h2>
 <p class="sub">Completed sales from $10,000 to $5,000,000, inclusive, grouped by city and state.</p>
-<p id="median-answer" role="status">Calculating city medians…</p>
+<p id="median-answer" class="result-note" role="status" data-state="loading">Calculating city medians…</p>
 <div class="table-wrap" id="median-chart" role="region" aria-label="Median sale price chart" tabindex="0" hidden>
 <table aria-labelledby="median-title">
-<thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median sale price</th><th scope="col" class="chart-column">Median from $0</th></tr></thead>
+<thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median sale price</th><th scope="col" class="chart-column">Median price (USD)</th></tr></thead>
 <tbody id="median-rows"></tbody>
 </table>
 </div>
@@ -164,11 +198,11 @@ button:disabled{opacity:.65;cursor:default}
 <section class="panel analysis analysis-wide" aria-labelledby="gap-title">
 <h2 id="gap-title">Q2. Where is the mean furthest above the median?</h2>
 <p class="sub">All recorded sales, grouped by city and state. The percentage gap is the mean minus the median, divided by the median. Means are shown to the nearest cent.</p>
-<p id="gap-answer" role="status">Calculating city means and medians…</p>
+<p id="gap-answer" class="result-note" role="status" data-state="loading">Calculating city means and medians…</p>
 <p id="gap-explanation"></p>
 <div class="table-wrap" id="gap-chart" role="region" aria-label="Mean and median sale price chart" tabindex="0" hidden>
 <table aria-labelledby="gap-title">
-<thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median</th><th scope="col" class="num">Mean</th><th scope="col" class="num gap-column">Gap</th><th scope="col" class="chart-column">Prices from $0<br><span class="chart-key median-key" aria-hidden="true"></span>Median <span class="chart-key mean-key" aria-hidden="true"></span>Mean</th></tr></thead>
+<thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median</th><th scope="col" class="num">Mean</th><th scope="col" class="num gap-column">Gap</th><th scope="col" class="chart-column">Sale price (USD)<br><span class="chart-key median-key" aria-hidden="true"></span>Median <span class="chart-key mean-key" aria-hidden="true"></span>Mean</th></tr></thead>
 <tbody id="gap-rows"></tbody>
 </table>
 </div>
@@ -176,11 +210,11 @@ button:disabled{opacity:.65;cursor:default}
 <section class="panel analysis analysis-wide" aria-labelledby="rank-title">
 <h2 id="rank-title">Q3. How does the valid price range change city rankings?</h2>
 <p class="sub">Cities are ranked by mean sale price, highest first, before and after restricting sales to $10,000–$5,000,000 inclusive. Ranks use the unrounded means.</p>
-<p id="rank-answer" role="status">Comparing city ranks…</p>
+<p id="rank-answer" class="result-note" role="status" data-state="loading">Comparing city ranks…</p>
 <p class="note" id="rank-counts"></p>
 <div class="table-wrap" id="rank-chart" role="region" aria-label="City mean sale prices and ranks before and after the price restriction" tabindex="0" hidden>
 <table aria-labelledby="rank-title">
-<thead><tr><th scope="col">City, state</th><th scope="col" class="num">All sales<br>Rank · Mean</th><th scope="col" class="num">Valid prices<br>Rank · Mean</th><th scope="col" class="num gap-column">Rank move</th><th scope="col" class="chart-column">Mean prices from $0<br><span class="chart-key mean-key" aria-hidden="true"></span>All sales <span class="chart-key median-key" aria-hidden="true"></span>Valid prices</th></tr></thead>
+<thead><tr><th scope="col">City, state</th><th scope="col" class="num">All sales<br>Rank · Mean</th><th scope="col" class="num">Valid prices<br>Rank · Mean</th><th scope="col" class="num gap-column">Rank move</th><th scope="col" class="chart-column">Mean price (USD)<br><span class="chart-key mean-key" aria-hidden="true"></span>All sales <span class="chart-key median-key" aria-hidden="true"></span>Valid prices</th></tr></thead>
 <tbody id="rank-rows"></tbody>
 </table>
 </div>
@@ -188,10 +222,10 @@ button:disabled{opacity:.65;cursor:default}
 <section class="panel analysis analysis-wide" aria-labelledby="trend-title">
 <h2 id="trend-title">Q4. How did median sale prices change from 2024 to 2025?</h2>
 <p class="sub">For each campus area, subtract the 2024 median from the 2025 median, then divide by the 2024 median and multiply by 100. Calendar years come from the closing date. Percentage changes are shown to two decimal places.</p>
-<p id="trend-answer" role="status">Comparing annual medians…</p>
+<p id="trend-answer" class="result-note" role="status" data-state="loading">Comparing annual medians…</p>
 <div class="table-wrap" id="trend-chart" role="region" aria-label="Campus median sale price changes" tabindex="0" hidden>
 <table aria-labelledby="trend-title">
-<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">2024 median</th><th scope="col" class="num">2025 median</th><th scope="col" class="num gap-column">Change</th><th scope="col" class="chart-column">Decrease ← 0 → Increase</th></tr></thead>
+<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">2024 median</th><th scope="col" class="num">2025 median</th><th scope="col" class="num gap-column">Change</th><th scope="col" class="chart-column">Median price change (%)</th></tr></thead>
 <tbody id="trend-rows"></tbody>
 </table>
 </div>
@@ -199,11 +233,11 @@ button:disabled{opacity:.65;cursor:default}
 <section class="panel analysis" aria-labelledby="market-title">
 <h2 id="market-title">Q5. Where did homes spend the most and least time on the market?</h2>
 <p class="sub">Days on market run from listing to contract. Sales need both dates. Same-day contracts count as zero days.</p>
-<p id="market-answer" role="status">Calculating median days on market…</p>
+<p id="market-answer" class="result-note" role="status" data-state="loading">Calculating median days on market…</p>
 <p class="note" id="market-coverage"></p>
 <div class="table-wrap" id="market-chart" role="region" aria-label="Median days on market by campus area" tabindex="0" hidden>
 <table aria-labelledby="market-title">
-<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Median days</th><th scope="col" class="chart-column">Median from 0 days</th></tr></thead>
+<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Median days</th><th scope="col" class="chart-column">Median time (days)</th></tr></thead>
 <tbody id="market-rows"></tbody>
 </table>
 </div>
@@ -211,10 +245,10 @@ button:disabled{opacity:.65;cursor:default}
 <section class="panel analysis" aria-labelledby="tax-title">
 <h2 id="tax-title">Q6. Where were property tax burdens highest and lowest?</h2>
 <p class="sub">Divide the sum of annual taxes by the sum of sale prices for the same sales, then multiply by 100. A sale qualifies if its annual tax is positive and less than 10% of its sale price. Burdens are shown to two decimal places.</p>
-<p id="tax-answer" role="status">Calculating property tax burdens…</p>
+<p id="tax-answer" class="result-note" role="status" data-state="loading">Calculating property tax burdens…</p>
 <div class="table-wrap" id="tax-chart" role="region" aria-label="Property tax burden by campus area" tabindex="0" hidden>
 <table aria-labelledby="tax-title">
-<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Tax burden</th><th scope="col" class="chart-column">Burden from 0%</th></tr></thead>
+<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Tax burden</th><th scope="col" class="chart-column">Tax burden (%)</th></tr></thead>
 <tbody id="tax-rows"></tbody>
 </table>
 </div>
@@ -223,9 +257,9 @@ button:disabled{opacity:.65;cursor:default}
 <h2 id="q7-title">Q7. Which city has the lowest median price for this bedroom count?</h2>
 <p class="sub">Uses sales from $10,000 to $5,000,000 inclusive.</p>
 <div class="question-controls"><label class="label">Exact bedroom count<select id="q7-beds" disabled></select></label></div>
-<p id="q7-answer" role="status">Loading sales…</p>
+<p id="q7-answer" class="result-note" role="status" data-state="loading">Loading sales…</p>
 <div class="table-wrap" role="region" aria-label="City median sale price bar chart" tabindex="0">
-<table aria-labelledby="q7-title"><thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median price</th><th scope="col" class="num">Sales</th><th scope="col" class="chart-column">Price from $0</th></tr></thead><tbody id="q7-rows"></tbody></table>
+<table aria-labelledby="q7-title"><thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median price</th><th scope="col" class="num">Sales</th><th scope="col" class="chart-column">Median price (USD)</th></tr></thead><tbody id="q7-rows"></tbody></table>
 </div>
 </section>
 <section class="panel analysis question" aria-labelledby="q8-title">
@@ -235,7 +269,7 @@ button:disabled{opacity:.65;cursor:default}
 <label class="label">Minimum sale price ($)<input id="q8-min" type="number" step="any" value="10000" disabled></label>
 <label class="label">Maximum sale price ($)<input id="q8-max" type="number" step="any" value="5000000" disabled></label>
 </div>
-<p id="q8-answer" role="status">Loading sales…</p>
+<p id="q8-answer" class="result-note" role="status" data-state="loading">Loading sales…</p>
 <div class="table-wrap" role="region" aria-label="City median days on market dot plot" tabindex="0">
 <table aria-labelledby="q8-title"><thead><tr><th scope="col">City, state</th><th scope="col" class="num">Median days</th><th scope="col" class="num">Sales</th><th scope="col" class="chart-column" id="q8-scale">Days on market</th></tr></thead><tbody id="q8-rows"></tbody></table>
 </div>
@@ -247,7 +281,7 @@ button:disabled{opacity:.65;cursor:default}
 <label class="label">City, state<select id="q9-city" disabled></select></label>
 <label class="label">Closing year<select id="q9-year" disabled></select></label>
 </div>
-<p id="q9-answer" role="status">Loading sales…</p>
+<p id="q9-answer" class="result-note" role="status" data-state="loading">Loading sales…</p>
 <svg id="q9-chart" viewBox="0 0 480 160" role="img" aria-label="Monthly sales line chart" hidden></svg>
 <div class="table-wrap month-data"><table aria-labelledby="q9-title"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Sales</th></tr></thead><tbody id="q9-rows"></tbody></table></div>
 </section>
@@ -259,8 +293,8 @@ button:disabled{opacity:.65;cursor:default}
 <label class="label">Maximum budget ($)<input id="q10-max" type="number" step="any" value="500000" disabled></label>
 <label class="label">Minimum bedroom count<select id="q10-beds" disabled></select></label>
 </div>
-<p id="q10-answer" role="status">Loading sales…</p>
-<h3 id="q10-distance-title">Sales by distance from campus</h3>
+<p id="q10-answer" class="result-note" role="status" data-state="loading">Loading sales…</p>
+<h3 id="q10-distance-title">Closed sales by distance from campus (miles)</h3>
 <div id="q10-chart" class="histogram" role="group" aria-labelledby="q10-distance-title"></div>
 </section>
 <section class="panel prose" aria-labelledby="insights-title">
@@ -480,9 +514,10 @@ function setupExplorer(allSales) {
   el('matches').textContent = integer(matches);
   el('share').textContent = filtered.length ? pct(matches / filtered.length) : '—';
   el('best').textContent = best?.count ? best.city : 'No matching city';
+  el('status').dataset.state = values.length ? 'ready' : 'empty';
   el('status').textContent = values.length
    ? values.length + (values.length === 1 ? ' city' : ' cities') + ' · ' + integer(filtered.length) + ' filtered sales'
-   : 'No sales match these filters.';
+   : 'No home sales match your filters. Broaden the price or distance range, or reset the filters.';
   el('clear-city').disabled = !state.city;
   map.update(state.city);
 
@@ -498,6 +533,7 @@ function setupExplorer(allSales) {
   body.replaceChildren();
   for (const row of values) {
    const tr = body.insertRow();
+   if (row === best && best.count) tr.className = 'winner';
    for (const [index, value] of [row.city, money(row.median), integer(row.count), integer(row.total)].entries()) {
     const cell = tr.insertCell();
     cell.textContent = value;
@@ -507,6 +543,7 @@ function setupExplorer(allSales) {
    const track = document.createElement('div'), bar = document.createElement('div'), label = document.createElement('div');
    track.className = 'bar-track';
    track.setAttribute('aria-hidden', 'true');
+   track.title = row.city + ' · Budget match: ' + pct(row.share);
    bar.className = 'bar';
    bar.style.width = (row.share * 100) + '%';
    label.className = 'percent';
@@ -1095,6 +1132,16 @@ function summarize(sales) {
  });
 }
 
+const plotScales = {
+ 'median-rows': ['Median sale price', money],
+ 'gap-rows': ['Sale price', money, ['Median', 'Mean']],
+ 'rank-rows': ['Mean sale price', money, ['All sales', 'Valid prices']],
+ 'trend-rows': ['Median price change', signed => (100 * signed).toFixed(2) + '%'],
+ 'market-rows': ['Median time on market', value => value + ' days'],
+ 'tax-rows': ['Property tax burden', gapPercent],
+ 'q7-rows': ['Median sale price', money]
+};
+
 function appendChartRow(body, city, values, bars, max, highlight, diverging = false) {
  const row = body.insertRow();
  if (highlight) row.className = 'winner';
@@ -1109,6 +1156,17 @@ function appendChartRow(body, city, values, bars, max, highlight, diverging = fa
  }
  const plot = row.insertCell();
  plot.setAttribute('aria-hidden', 'true');
+ if (!bars.length) return;
+ const [label, format, series] = plotScales[body.id];
+ const tooltip = bars.map(([value], index) => (series?.[index] ?? label) + ': ' + format(value));
+ plot.title = city + ' · ' + tooltip.join(' · ');
+ const chartHeading = body.closest('table').querySelector('.chart-column');
+ if (!chartHeading.querySelector('.chart-scale')) {
+  const axis = document.createElement('span');
+  axis.textContent = diverging && max ? `${format(-max)} / 0% / +${format(max)}` : `${format(0)} to ${format(max)}`;
+  axis.className = 'chart-scale';
+  chartHeading.append(axis);
+ }
  for (const [value, className] of bars) {
   const track = document.createElement('div');
   const bar = document.createElement('div');
@@ -1184,7 +1242,7 @@ function renderCityRankings(allCities, eligibleCities) {
  for (const {city, previous, move} of changes) {
   appendChartRow(el('rank-rows'), city.city,
    [`#${previous.rank} · ${money(previous.mean)}`, `#${city.rank} · ${money(city.mean)}`, move ? rankMove(move) : '—'],
-   [[previous.mean, 'bar mean-bar'], [city.mean, 'bar']], maxMean, move !== 0);
+   [[previous.mean, 'bar mean-bar'], [city.mean, 'bar']], maxMean, previous.rank === 1 || city.rank === 1);
  }
  const leaders = cities => cities.filter(city => city.rank === 1)
   .map(city => `${city.city} (${money(city.mean)})`).join(' and ');
@@ -1326,6 +1384,7 @@ function setupInteractiveQuestions(sales, eligibleSales) {
   const winners = measured.filter(row => row.value === best);
   const body = el(id + '-rows');
   body.replaceChildren();
+  body.closest('table').querySelector('.chart-scale')?.remove();
   if (dotPlot) el('q8-scale').textContent = measured.length ? `Days (${low} to ${high})` : 'Days on market';
   for (const {city, count, value} of results) {
    appendChartRow(body, city, [count ? format(value) : '—', integer(count)],
@@ -1334,15 +1393,17 @@ function setupInteractiveQuestions(sales, eligibleSales) {
     const track = document.createElement('div');
     const dot = document.createElement('div');
     track.className = 'dot-track';
+    body.lastElementChild.lastElementChild.title = city + ' · Median time on market: ' + format(value) + ' days';
     dot.className = 'dot';
     dot.style.left = (high === low ? 0 : (value - low) / (high - low) * 100) + '%';
     track.append(dot);
     body.lastElementChild.lastElementChild.append(track);
    }
   }
+  el(id + '-answer').dataset.state = winners.length ? 'ready' : 'empty';
   el(id + '-answer').textContent = winners.length
    ? `${winnerLabel} ${format(best)}${dotPlot ? (best === 1 ? " day" : " days") : ""} in ${winners.map(({city, count}) => `${city} (${integer(count)} ${count === 1 ? 'sale' : 'sales'})`).join(', ')}.`
-   : '0 qualifying sales. No median is available.';
+   : 'No sales match these settings. Try a different bedroom count or a wider price range.';
  }
 
  fill('q7-beds', beds, 3);
@@ -1377,18 +1438,25 @@ function setupInteractiveQuestions(sales, eligibleSales) {
   const peak = Math.max(...counts);
   const total = counts.reduce((sum, count) => sum + count, 0);
   const busiest = months.filter((_, month) => peak > 0 && counts[month] === peak);
+  el('q9-answer').dataset.state = total ? 'ready' : 'empty';
   el('q9-answer').textContent = total
    ? `${city} recorded ${integer(total)} sales in ${year}. Busiest: ${busiest.join(', ')} (${integer(peak)} ${peak === 1 ? 'sale' : 'sales'}${busiest.length > 1 ? ' each' : ''}).`
    : `${city} recorded 0 sales in ${year}. There is no busiest month.`;
 
-  const points = counts.map((count, month) => [24 + month * 39, 130 - count * 108 / (peak || 1)]);
+  const points = counts.map((count, month) => [44 + month * 36, 130 - count * 98 / (peak || 1)]);
   const chart = el('q9-chart');
-  chart.innerHTML = `<path d="M24 22V130H453" fill="none" stroke="#8da59a"/>
-   <text x="19" y="26" text-anchor="end" font-size="10">${peak || ''}</text>
-   <text x="19" y="133" text-anchor="end" font-size="10">0</text>
-   <polyline points="${points.map(point => point.join(',')).join(' ')}" fill="none" stroke="#17664c" stroke-width="2"/>
-   ${points.map(([x, y], month) => `<circle cx="${x}" cy="${y}" r="3" fill="#17664c"/>
-    <text x="${x}" y="150" text-anchor="middle" font-size="11">${months[month].slice(0, 3)}</text>`).join('')}`;
+  chart.innerHTML = `<text x="44" y="16" font-size="13">Closed sales</text>
+   <path d="M44 32V130H454" fill="none"/>
+   <text x="36" y="36" text-anchor="end" font-size="12">${peak || ''}</text>
+   <text x="36" y="134" text-anchor="end" font-size="12">0</text>
+   <polyline points="${points.map(point => point.join(',')).join(' ')}" fill="none" stroke-width="2"/>
+   ${points.map(([x, y], month) => {
+    const count = counts[month];
+    const isPeak = peak > 0 && count === peak;
+    return `<circle cx="${x}" cy="${y}" r="${isPeak ? 6 : 4}" class="${isPeak ? 'peak' : ''}">
+     <title>${months[month]} · ${integer(count)} closed sales</title></circle>
+     <text x="${x}" y="150" text-anchor="middle" font-size="13">${months[month].slice(0, 3)}</text>`;
+   }).join('')}`;
   chart.removeAttribute('hidden');
   const body = el('q9-rows');
   body.replaceChildren();
@@ -1409,15 +1477,16 @@ function setupInteractiveQuestions(sales, eligibleSales) {
    .map(sale => sale.distance);
   const middle = medianOf(distances);
   const distanceFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  el('q10-answer').dataset.state = middle === null ? 'empty' : 'ready';
   el('q10-answer').textContent = budget === null ? 'Enter a maximum budget.'
-   : middle === null ? '0 qualifying sales. No median distance is available.'
+   : middle === null ? 'No sales match these settings. Try a higher budget or a lower bedroom minimum.'
    : `${campus} had ${integer(distances.length)} qualifying ${distances.length === 1 ? 'sale' : 'sales'} with a median distance of ${distanceFormat.format(middle)} miles.`;
   const labels = ['0–<2 mi', '2–<5 mi', '5–<10 mi', '10+ mi'];
   const bins = [0, 0, 0, 0];
   for (const distance of distances) bins[[2, 5, 10].filter(bound => distance >= bound).length]++;
   const peak = Math.max(...bins, 1);
   el('q10-chart').innerHTML = bins.map((count, index) =>
-   `<div><strong>${integer(count)}</strong><div class="hist-bin" aria-hidden="true">
+   `<div title="${labels[index]} · ${integer(count)} closed sales"><strong>${integer(count)}</strong><div class="hist-bin" aria-hidden="true">
    <div class="bar" style="height:${count / peak * 100}%"></div></div>${labels[index]}</div>`).join('');
  });
 }
@@ -1449,13 +1518,16 @@ async function init(){
  records = allSales.filter(sale => sale.price >= 10000 && sale.price <= 5000000);
  if(!records.length)throw Error('No eligible sales found.');
  el('countNote').textContent=integer(rows.length)+' original records; '+integer(records.length)+' eligible sales across '+new Set(records.map(r=>r.city+', '+r.state)).size+' cities.';
+ for (const note of document.querySelectorAll('.result-note')) note.dataset.state = 'ready';
  renderAnalysis(allSales);
  setupInteractiveQuestions(allSales, records);
  setupExplorer(allSales);
  }catch(error){
-  const message = 'Unable to load sales data. ' + error.message;
+  console.error(error);
+  const message = 'Home sales data could not be loaded. Refresh the page to try again.';
   for (const id of ['status', 'median-answer', 'gap-answer', 'rank-answer', 'trend-answer', 'market-answer', 'tax-answer',
    'q7-answer', 'q8-answer', 'q9-answer', 'q10-answer']) {
+   el(id).dataset.state = 'empty';
    el(id).textContent = message;
   }
  }
